@@ -6,7 +6,7 @@ notifications through your own [ntfy](https://ntfy.sh) server where they notify 
 
 | App | What it does | Runs as |
 |---|---|---|
-| [`kit/`](kit/) | What's in your gym bag and work lockers, what's running low, locker PINs, packing lists; a nightly reminder when something with the bell on runs low | Python (stdlib only), systemd |
+| [`kit/`](kit/) | What's in your gym bag and work lockers, what's running low, locker PINs, packing lists; a nightly reminder when something with the bell on runs low | Python (stdlib only), systemd; Android app |
 | [`friend-nudge/`](friend-nudge/) | A weekend nudge to text two friends you haven't been in touch with for a while, with a quote; a tiny page to keep the list | Python (stdlib only), systemd |
 | [`findash/`](findash/) | A markets dashboard: indices, your watchlist, rates and the next central-bank decisions, exchange holidays | Docker (FastAPI) |
 

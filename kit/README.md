@@ -27,3 +27,16 @@ The gym bag and the two lockers are always there (rename them in the page); add 
 or as luggage. Settings: see `.env.example`.
 
 Bundled: Roboto Flex (`www/roboto-flex.woff2`), SIL Open Font License 1.1, see `www/OFL-roboto-flex.txt`.
+
+## Android app
+
+`android/` is a small Android app (Android 11 and newer) that opens your Kit page full screen, with its own
+icon, the status bar following Day/Night, and the page's offline copy working as it does in a browser.
+It stores only Kit's address: it asks for it on first start, change it later by long-pressing the icon.
+
+Get it from the Releases page (`kit-v…`), or build it: the **Kit Android app** workflow runs it on GitHub,
+and `android/build.sh` builds it anywhere with the Android SDK (`ANDROID_HOME`, build-tools and
+`platforms;android-34`) and a JDK 17+. Set the repository secrets `KIT_KEYSTORE_B64` (your keystore,
+base64) and `KIT_KEYSTORE_PASSWORD` (alias `kit`) so every build is signed with the same key and installs
+over the last one; without them each build gets a throwaway key. Bump `VERSION` in
+`android/src/com/naspi5/kit/BuildInfo.java` for each release.

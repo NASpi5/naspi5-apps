@@ -1,0 +1,49 @@
+name: Kit Android app
+
+# Builds the Kit app (kit/android). Run it from the Actions tab and download the APK under "Artifacts",
+# or tick "release" (or push a tag like kit-v1.0.0) to publish it on the Releases page.
+# Pull requests that touch kit/android build it too.
+on:
+  push:
+    tags: ["kit-v*"]
+  pull_request:
+    paths: ["kit/android/**", ".github/workflows/kit-android.yml"]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish a release (tag kit-v<version>)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Build and sign
+        env:
+          KEYSTORE_B64: ${{ secrets.KIT_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KIT_KEYSTORE_PASSWORD }}
+        run: kit/android/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kit-apk
+          path: kit/android/out/
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/kit-v') || inputs.release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(sed -n 's/.*VERSION = "\(.*\)".*/\1/p' kit/android/src/com/naspi5/kit/BuildInfo.java)"
+          TAG="$GITHUB_REF_NAME"
+          case "$TAG" in kit-v*) ;; *) TAG="kit-v$VERSION" ;; esac
+          gh release create "$TAG" kit/android/out/*.apk kit/android/out/*.sha256 --target "$GITHUB_SHA" \
+            --title "Kit Android app ${TAG#kit-v}" \
+            --notes "Android app for your self-hosted Kit page. Install the APK, then enter the address you open Kit at."

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kit</string>
+    <string name="server_title">Kit address</string>
+    <string name="server_message">The address you open Kit at, for example https://myserver.my-tailnet.ts.net:10020</string>
+    <string name="server_invalid">Use the full https:// address, for example from Tailscale Serve.</string>
+    <string name="connect">Connect</string>
+    <string name="shortcut_server">Kit address</string>
+    <string name="no_app">No app on this phone can open that link.</string>
+</resources>
