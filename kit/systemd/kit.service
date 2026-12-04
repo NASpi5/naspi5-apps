@@ -1,0 +1,30 @@
+[Unit]
+Description=Kit: gym bag and locker tracker (page on 127.0.0.1:8330)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kit
+Group=kit
+Environment=KIT_DIR=/opt/kit PYTHONUNBUFFERED=1
+EnvironmentFile=/opt/kit/.env
+ExecStart=/usr/bin/python3 /opt/kit/kit.py serve
+Restart=on-failure
+RestartSec=5
+MemoryMax=96M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/kit/data
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictRealtime=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

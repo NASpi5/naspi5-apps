@@ -1,0 +1,7 @@
+[Unit]
+Description=Friend Nudge weekend ntfy
+
+[Service]
+Type=oneshot
+User=friendnudge
+ExecStart=/usr/bin/python3 /opt/friend-nudge/friendnudge.py send

@@ -1,0 +1,3 @@
+# One per line: quote|author. Lines starting with # are skipped. Replace these examples with your own.
+Example quote: a short line to send with the nudge.|An Example Author
+Another example: keep them short enough for a notification.|Someone Else

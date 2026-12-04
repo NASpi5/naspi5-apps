@@ -1,0 +1,19 @@
+[Unit]
+Description=Kit: low-stock reminder to ntfy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=kit
+Group=kit
+Environment=KIT_DIR=/opt/kit
+EnvironmentFile=/opt/kit/.env
+ExecStart=/usr/bin/python3 /opt/kit/kit.py remind --scheduled
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/kit/data
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX

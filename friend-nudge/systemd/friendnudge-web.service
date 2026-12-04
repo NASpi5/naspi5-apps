@@ -1,0 +1,11 @@
+[Unit]
+Description=Friend Nudge web UI
+After=network-online.target
+
+[Service]
+User=friendnudge
+ExecStart=/usr/bin/python3 /opt/friend-nudge/friendnudge.py serve
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

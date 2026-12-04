@@ -1,0 +1,1986 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#edf1f9">
+<meta name="referrer" content="no-referrer">
+<title>Kit</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>try{if(localStorage.getItem("naspi-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
+<style>
+/* Kit. Same tokens as Homepage's custom.css: Day is the default, Night is html.dark.
+   App icon uses Homepage's Daily accent; item tiles use the group accents by day, grey by night. */
+@font-face{font-family:"Roboto Flex";src:url("roboto-flex.woff2") format("woff2");font-weight:100 1000;font-display:swap}
+:root{
+  --bg:#edf1f9;--c:#fff;--c-high:#e9eef6;--c-highest:#dde3ee;
+  --on:#1b1b21;--on-var:#464855;
+  --primary:#4355b9;--on-primary:#fff;--primary-c:#dee0ff;--on-primary-c:#00105c;
+  --err:#ba1a1a;--on-err:#fff;--err-c:#ffdad6;--on-err-c:#410002;
+  --tint-c:#c2e7ff;--tint-on:#00639b;
+  --ig:#4355b9;--hy-c:#ffdea8;--on-hy-c:#271900;--hy:#b26b00;
+  --lo-c:#ffdad6;--on-lo-c:#410002;--lo:#ba1a1a;--ok:#1e8e3e;
+  --inv:#303036;--on-inv:#f2f0f4;--inv-primary:#bac3ff;
+  --scrim:rgba(27,27,33,.32);
+  --shadow:0 6px 24px rgba(27,27,33,.12);
+  --fab-shadow:0 3px 12px rgba(27,27,33,.16);
+  --ease:cubic-bezier(.2,0,0,1);
+  --font:"Roboto Flex",Roboto,"Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+html.dark{
+  --bg:#121316;--c:#1c1d21;--c-high:#26282d;--c-highest:#313339;
+  --on:#e3e3e6;--on-var:#b9bcc4;
+  --primary:#c6ccd8;--on-primary:#1b1d22;--primary-c:#34373e;--on-primary-c:#eceef3;
+  --err:#ffb4ab;--on-err:#690005;--err-c:#8c1d18;--on-err-c:#ffdad6;
+  --tint-c:#2a2c31;--tint-on:#c7c9cf;
+  --ig:#aab4f5;--hy-c:#4a3600;--on-hy-c:#ffdea8;--hy:#f0b45a;
+  --lo-c:#5e1914;--on-lo-c:#ffdad6;--lo:#ffb4ab;--ok:#81c995;
+  --inv:#e3e3e6;--on-inv:#1b1b21;--inv-primary:#4355b9;
+  --scrim:rgba(0,0,0,.5);
+  --shadow:0 6px 24px rgba(0,0,0,.45);
+  --fab-shadow:0 3px 12px rgba(0,0,0,.4);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);scrollbar-color:var(--c-highest) var(--bg)}
+html,body{transition:background-color .3s var(--ease)}
+body{margin:0;background:var(--bg);color:var(--on);font:400 15px/1.45 var(--font);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body.modal{overflow:hidden}
+::selection{background:var(--primary-c);color:var(--on-primary-c)}
+svg{width:20px;height:20px;flex:none}
+button,input{font:inherit;color:inherit}
+button{-webkit-user-select:none;user-select:none}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+[hidden]{display:none!important}
+main{max-width:680px;margin:0 auto;padding:28px 16px 120px}
+
+/* Header */
+header{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.app{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--tint-c);color:var(--tint-on);transition:background-color .3s var(--ease)}
+.app svg{width:28px;height:28px}
+.hd{flex:1;min-width:0}
+h1{margin:0;font-size:1.375rem;font-weight:500;line-height:1.25}
+.sub{margin:2px 0 0;color:var(--on-var);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Day / Night, same control as Homepage */
+#daynight{display:flex;flex:none;gap:2px;padding:4px;border-radius:999px;background:var(--c);transition:background-color .3s var(--ease)}
+#daynight button{display:flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 12px;border:0;border-radius:999px;background:transparent;color:var(--on-var);font-size:.85rem;font-weight:500;cursor:pointer;transition:background-color .2s var(--ease),color .2s var(--ease)}
+#daynight button[aria-pressed="true"]{background:var(--primary-c);color:var(--on-primary-c)}
+#daynight svg{width:18px;height:18px}
+
+/* Surfaces */
+.card{padding:18px 18px 16px;border-radius:24px;background:var(--c);transition:background-color .3s var(--ease)}
+.sec{display:flex;align-items:baseline;gap:12px;margin:26px 6px 10px}
+.sec h2{margin:0;font-size:1rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aside{margin-left:auto;flex:none;color:var(--on-var);font-size:.8rem}
+.notice{margin-bottom:16px;color:var(--on-var);font-size:.9rem;text-align:center}
+.sync{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;margin:-6px 0 14px;padding:7px 14px 7px 11px;border-radius:999px;background:var(--hy-c);color:var(--on-hy-c);font-size:.82rem;font-weight:500}
+.sync svg{width:18px;height:18px}
+.notice p{margin:0}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 20px 0 16px;border:0;border-radius:999px;background:var(--primary);color:var(--on-primary);font-size:.9rem;font-weight:500;cursor:pointer;transition:background-color .2s var(--ease),opacity .2s var(--ease)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn svg{width:18px;height:18px}
+.text{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--primary);font-size:.875rem;font-weight:500;cursor:pointer}
+.text svg{width:18px;height:18px}
+html.dark .text{color:var(--on-var)}
+.text.danger,html.dark .text.danger{color:var(--err)}
+.tonal{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--primary-c);color:var(--on-primary-c);font-size:.875rem;font-weight:500;cursor:pointer}
+.tonal svg{width:18px;height:18px}
+.tonal:disabled{opacity:.45;cursor:default}
+.icon-btn{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--on-var);cursor:pointer}
+
+/* Inputs, shaped like Homepage's search bar */
+.field{display:flex;align-items:center;gap:10px;height:52px;padding:0 18px 0 16px;border-radius:999px;background:var(--c);transition:box-shadow .2s var(--ease),background-color .3s var(--ease)}
+.field:focus-within{box-shadow:inset 0 0 0 2px var(--primary)}
+.field>svg{color:var(--on-var)}
+.field input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:transparent;font-size:1rem}
+.field input::-webkit-search-cancel-button{display:none}
+input::placeholder{color:var(--on-var);opacity:1}
+.sheet .field{background:var(--c-high)}
+.clear{display:grid;place-items:center;width:36px;height:36px;margin-right:-10px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--on-var);cursor:pointer}
+
+/* Tile colours: Homepage's group accents by day, grey by night */
+.av{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px}
+.av svg{width:24px;height:24px}
+.a0{background:#d3e3fd;color:#0b57d0}.a1{background:#e2e0ff;color:#5352a0}.a2{background:#c2e7ff;color:#00639b}.a3{background:#b8ede6;color:#006a60}
+.a4{background:#e8def8;color:#65558f}.a5{background:#c4eed0;color:#146c2e}.a6{background:#d6e9cf;color:#3e6a35}.a7{background:#d6e2f2;color:#3a5577}
+html.dark .av{background:#2a2c31;color:#c7c9cf}
+.chip{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 8px;border-radius:999px;font-size:.72rem;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.t-hy{background:var(--hy-c);color:var(--on-hy-c)}
+.t-lo{background:var(--lo-c);color:var(--on-lo-c)}
+
+/* Places: a card picks the list below. Lockers carry their PIN in a pill, dots until it's tapped.
+   Gym lockers you add sit in the same grid, with a bin to delete them. */
+.locs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.loc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;padding:14px 10px 12px 14px;border-radius:24px;background:var(--c);color:var(--on);transition:background-color .2s var(--ease),color .2s var(--ease)}
+.loc.sel{background:var(--primary-c);color:var(--on-primary-c)}
+.lhit{position:absolute;inset:0;z-index:0;margin:0;padding:0;border:0;border-radius:inherit;background:transparent;cursor:pointer}
+.loc>:not(.lhit){position:relative;z-index:1;pointer-events:none}
+.loc>.lpin:not(.none),.loc>.ldel{pointer-events:auto}
+.loc>.ldel{position:absolute;top:6px;right:4px;width:36px;height:36px}
+.ldel svg{width:20px;height:20px}
+.loc .av{width:40px;height:40px;border-radius:13px}
+.loc .av svg{width:22px;height:22px}
+.ln{max-width:100%;font-size:.95rem;font-weight:500;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-height:22px;margin-top:auto;color:var(--on-var);font-size:.78rem}
+.loc.sel .lm{color:inherit}
+.lpin{display:flex;align-items:center;gap:4px;align-self:stretch;height:32px;margin:0;padding:0 8px 0 10px;border:0;border-radius:999px;background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;text-align:left;cursor:pointer;overflow:hidden;transition:background-color .2s var(--ease),color .2s var(--ease)}
+.lpin svg{width:18px;height:18px;opacity:.8}
+.lpin.on{background:var(--primary);color:var(--on-primary)}
+.lpin.on svg{opacity:1}
+.lpin.add{color:var(--primary)}
+html.dark .lpin.add{color:var(--ig)}
+.lpin.none{cursor:default;color:var(--on-var)}
+.pin{flex:1;min-width:0;font-size:1rem;font-weight:600;line-height:1.45rem;letter-spacing:.08em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pin.dots{letter-spacing:.18em;opacity:.75}
+.pin.long{font-size:.82rem;letter-spacing:.02em}
+.lpin.add .pin,.lpin.none .pin{font-size:.78rem;font-weight:500;letter-spacing:0}
+.drain{position:absolute;left:10px;right:10px;bottom:3px;height:2px;border-radius:999px;background:currentColor;opacity:.5;transform-origin:left;animation:drain 15s linear forwards;pointer-events:none}
+@keyframes drain{to{transform:scaleX(0)}}
+.sec .acts{flex:none;display:flex;align-items:center;align-self:center;margin:-12px -10px -12px auto}
+.sec .aside+.acts{margin-left:2px}
+.sec .pedit{align-self:center;width:36px;height:36px;margin:-10px 0 -10px -6px}
+.sec .pedit svg{width:18px;height:18px}
+
+/* Luggage: packing lists that fold away, a card per piece with how much of it is packed */
+.sec .foldh{overflow:visible}
+.foldh button{display:inline-flex;align-items:center;gap:2px;margin:-8px -4px -8px -8px;padding:8px 4px 8px 8px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.foldh svg{width:20px;height:20px;color:var(--on-var);transition:transform .25s var(--ease)}
+.foldh button[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.fold{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s var(--ease)}
+.fold>div{min-height:0;overflow:hidden;padding:4px;margin:-4px}
+.fold.shut{grid-template-rows:0fr}
+.fold.shut>div{visibility:hidden;transition:visibility 0s .28s}
+#lugwrap.shut+.sec{margin-top:16px}
+.lugs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.loc.lug{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px 12px;padding:12px 14px 14px 12px;border:0;font:inherit;text-align:left;cursor:pointer}
+.lug .lt2{display:flex;flex-direction:column;gap:1px;min-width:0}
+.lug .ln{font-size:.92rem}
+.lug .lm{display:block;min-height:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#locs .ln{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lug.done:not(.sel) .lm{color:var(--ok);font-weight:500}
+.lug .bar{grid-column:1/-1;display:block;height:6px;border-radius:999px;background:color-mix(in srgb,currentColor 10%,transparent);overflow:hidden}
+.lug .bar i{display:block;height:100%;border-radius:inherit;background:var(--ig)}
+.lug.done .bar i{background:var(--ok)}
+.lugnone{grid-column:1/-1;margin:0;padding:14px 18px;border-radius:24px;background:var(--c);color:var(--on-var);font-size:.85rem}
+
+/* Running low */
+.lowlist{display:flex;flex-wrap:wrap;gap:6px}
+.lowchip{display:inline-flex;align-items:center;gap:8px;max-width:100%;height:40px;padding:0 14px 0 6px;border:0;border-radius:999px;background:var(--hy-c);color:var(--on-hy-c);font-size:.85rem;font-weight:500;cursor:pointer}
+.lowchip.out{background:var(--lo-c);color:var(--on-lo-c)}
+.lowchip .ic{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:999px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.lowchip .ic svg{width:17px;height:17px}
+.lowchip .lt{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lowchip small{font-size:.78rem;font-weight:400;opacity:.8}
+.lowchip .bl{width:15px;height:15px;opacity:.75}
+
+/* PIN field in the sheet */
+.pinbox input{font-size:1.15rem;font-weight:600;letter-spacing:.18em;font-variant-numeric:tabular-nums}
+.pinbox input.mask{-webkit-text-security:disc}
+.pinbox input::placeholder{font-size:1rem;font-weight:400;letter-spacing:0}
+.pinbox>svg{color:var(--on-var)}
+
+/* Homepage's segmented list */
+.list{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}
+.row{position:relative;overflow:hidden;border-radius:6px;background:var(--c);transition:background-color .3s var(--ease)}
+.row:first-child{border-top-left-radius:24px;border-top-right-radius:24px}
+.row:last-child{border-bottom-left-radius:24px;border-bottom-right-radius:24px}
+.swipebg{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-right:26px;background:var(--err-c);color:var(--on-err-c);font-size:.85rem;font-weight:500;opacity:0;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.row.swiping .swipebg,.row.gone .swipebg{opacity:1}
+.row.armed .swipebg{background:var(--err);color:var(--on-err)}
+.rowin{position:relative;display:flex;align-items:center;gap:8px;min-height:72px;padding:8px 12px 8px 8px;background:var(--c);touch-action:pan-y;transition:transform .25s var(--ease),background-color .3s var(--ease)}
+.row.swiping .rowin{transition:none}
+.row.gone{transition:height .24s var(--ease)}
+.open{flex:1;min-width:0;display:flex;align-items:center;gap:14px;margin:0;padding:6px;border:0;border-radius:18px;background:transparent;text-align:left;cursor:pointer}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.t1{font-size:.95rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{display:flex;align-items:center;gap:4px;min-width:0;margin-top:1px;overflow:hidden;color:var(--on-var);font-size:.8rem;white-space:nowrap}
+.t2 span{overflow:hidden;text-overflow:ellipsis}
+.t2 .nt{flex:0 1000 auto;min-width:0;color:var(--on-var);font-weight:400}
+.t2 svg{width:14px;height:14px}
+.st-low{color:var(--hy);font-weight:500}
+.st-out{color:var(--lo);font-weight:500}
+.st-ok{color:var(--ok);font-weight:500}
+@keyframes flash{from{background:var(--primary-c)}to{background:var(--c)}}
+.row.flash .rowin{animation:flash 1.8s var(--ease)}
+
+/* Stepper */
+.step{flex:none;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:var(--c-high);transition:background-color .3s var(--ease)}
+.sb{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--on);cursor:pointer;touch-action:manipulation;transition:background-color .15s var(--ease)}
+.sb:active:not(:disabled){background:var(--c-highest)}
+.sb:disabled{opacity:.3;cursor:default}
+.sv{display:grid;place-items:center;min-width:34px;font-size:1rem;font-weight:600;font-variant-numeric:tabular-nums}
+.gauge{display:flex;gap:2px;width:40px;height:12px}
+.gauge i{flex:1;border-radius:2px;background:var(--c-highest)}
+.gauge i:first-child{border-radius:999px 2px 2px 999px}
+.gauge i:last-child{border-radius:2px 999px 999px 2px}
+.gauge i.on{background:var(--ig)}
+.gauge.low i.on{background:var(--hy)}
+
+/* Empty place */
+.empty{padding:24px 18px 20px;border-radius:24px;background:var(--c);color:var(--on-var);text-align:center;font-size:.9rem}
+.empty p{margin:0}
+.quick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.qchip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 8px;border:1px solid var(--c-highest);border-radius:10px;background:transparent;color:var(--on);font-size:.85rem;font-weight:500;cursor:pointer}
+.qchip svg{width:18px;height:18px;color:var(--primary)}
+html.dark .qchip svg{color:var(--ig)}
+.quick .basics{flex-basis:100%;margin:-4px 8px 4px;color:var(--on);font-size:.85rem;line-height:1.55}
+
+/* Footer */
+.foot{display:flex;flex-direction:column;align-items:center;gap:8px;margin:30px 8px 0;color:var(--on-var);font-size:.8rem;text-align:center}
+.foot .bad{color:var(--err)}
+.foot .tonal{height:36px;margin-top:4px}
+
+/* Add button (extended FAB) */
+.fab{position:fixed;right:max(16px,calc(50% - 324px));bottom:calc(20px + env(safe-area-inset-bottom));z-index:20;display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 22px 0 18px;border:0;border-radius:16px;background:var(--primary-c);color:var(--on-primary-c);font-size:.95rem;font-weight:500;box-shadow:var(--fab-shadow);cursor:pointer;transition:transform .2s var(--ease),background-color .3s var(--ease)}
+.fab svg{width:22px;height:22px}
+body.snacking .fab{transform:translateY(-64px)}
+.fab.away{transform:translateY(calc(100% + 40px))}
+body:has(#q:focus) .fab{transform:translateY(calc(100% + 40px))}
+@media (min-width:1000px){.fab{right:auto;left:calc(50% + 356px)}}
+
+/* Sheets */
+.scrim{position:fixed;inset:0;z-index:30;background:var(--scrim);opacity:0;transition:opacity .25s var(--ease)}
+.scrim.show{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;max-width:560px;max-height:min(90vh,800px);margin:0 auto;padding:0 16px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;border-radius:28px 28px 0 0;background:var(--c);box-shadow:var(--shadow);transform:translateY(105%);transition:transform .3s var(--ease)}
+.sheet.show{transform:none}
+.sheet:focus{outline:0}
+.grab{width:32px;height:4px;margin:0 auto 14px;border-radius:999px;background:var(--c-highest)}
+.stick{position:sticky;top:0;z-index:2;margin:0 -16px;padding:10px 16px 8px;background:var(--c);transition:background-color .3s var(--ease)}
+.shead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.shead h2{flex:1;min-width:0;margin:0 0 0 6px;font-size:1.1rem;font-weight:500}
+.av.big{width:52px;height:52px;padding:0;border:0;border-radius:16px;cursor:pointer}
+.av.big svg{width:28px;height:28px}
+.shead .field{flex:1;min-width:0}
+@media (min-width:720px){
+  .sheet{top:50%;bottom:auto;border-radius:28px;opacity:0;transform:translateY(-46%);transition:transform .25s var(--ease),opacity .2s var(--ease)}
+  .stick{padding-top:20px}
+  .sheet.show{opacity:1;transform:translateY(-50%)}
+  .grab{display:none}
+}
+
+/* Edit sheet */
+.erows{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.erow{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 10px 10px 18px;border-radius:6px;background:var(--c-high);transition:background-color .3s var(--ease)}
+.erow:first-child{border-top-left-radius:20px;border-top-right-radius:20px}
+.erow:last-child{border-bottom-left-radius:20px;border-bottom-right-radius:20px}
+.erow.col{flex-direction:column;align-items:stretch;gap:10px;padding:14px 10px 10px 18px}
+.el{flex:1;min-width:0;display:flex;flex-direction:column;font-size:.92rem;font-weight:500}
+.el small{color:var(--on-var);font-size:.78rem;font-weight:400}
+.el small.st-low{color:var(--hy);font-weight:500}
+.el small.st-out{color:var(--lo);font-weight:500}
+.el small.st-ok{color:var(--ok);font-weight:500}
+.erow.first{border-top-left-radius:20px;border-top-right-radius:20px}
+.erow.last{border-bottom-left-radius:20px;border-bottom-right-radius:20px}
+.erow .field{height:48px;margin-right:8px;background:var(--c)}
+.erow .step{background:var(--c)}
+.seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--c)}
+.seg button{height:36px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--on-var);font-size:.85rem;font-weight:500;white-space:nowrap;cursor:pointer;transition:background-color .2s var(--ease),color .2s var(--ease)}
+.seg button[aria-pressed="true"]{background:var(--primary-c);color:var(--on-primary-c)}
+.seg.full{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-right:8px;border-radius:16px}
+.seg.full button{min-width:0;padding:0 6px;border-radius:13px;overflow:hidden;text-overflow:ellipsis}
+.seg.full.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.full.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.segs{display:flex;flex-direction:column;gap:6px}
+.picks{display:flex;gap:2px;margin-right:8px;padding:3px;border-radius:16px;background:var(--c)}
+.picks button{flex:1;display:grid;place-items:center;min-width:0;height:44px;padding:0;border:0;border-radius:13px;background:transparent;color:var(--on-var);cursor:pointer;transition:background-color .2s var(--ease),color .2s var(--ease)}
+.picks button[aria-pressed="true"]{background:var(--primary-c);color:var(--on-primary-c)}
+.picks svg{width:24px;height:24px}
+.erow .tonal{flex:none;margin-right:8px}
+.text.danger.armed{background:var(--err-c);color:var(--on-err-c)}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;margin:0 0 10px;padding:8px;border-radius:20px;background:var(--c-high)}
+.icons button{display:grid;place-items:center;aspect-ratio:1;padding:0;border:0;border-radius:14px;background:transparent;color:var(--on-var);cursor:pointer}
+.icons button[aria-pressed="true"]{background:var(--primary-c);color:var(--on-primary-c)}
+.sacts{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}
+.sacts .btn{margin-left:auto}
+
+/* Switch */
+.switch{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:52px;height:32px;margin:0 8px 0 0;border-radius:999px;background:var(--c-highest);box-shadow:inset 0 0 0 2px var(--on-var);cursor:pointer;transition:background-color .2s var(--ease),box-shadow .2s var(--ease)}
+.switch::after{content:"";position:absolute;top:8px;left:8px;width:16px;height:16px;border-radius:999px;background:var(--on-var);transition:all .2s var(--ease)}
+.switch:checked{background:var(--primary);box-shadow:none}
+.switch:checked::after{top:4px;left:24px;width:24px;height:24px;background:var(--on-primary)}
+label.erow{cursor:pointer}
+
+/* Add sheet */
+.addto{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+.addto .seg{flex:1}
+.addform{display:flex;gap:8px;margin-top:10px}
+.addform .field{flex:1;min-width:0}
+.addform .btn{height:52px;padding:0 20px 0 16px}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px;margin-top:14px}
+.pre{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:12px 4px 10px;border:0;border-radius:18px;background:var(--c-high);color:var(--on);font-size:.75rem;font-weight:500;line-height:1.2;text-align:center;cursor:pointer;transition:background-color .15s var(--ease),opacity .15s var(--ease)}
+.pre .av{width:40px;height:40px;border-radius:13px}
+.pre .av svg{width:22px;height:22px}
+.pre .pl{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pre.have{opacity:.55}
+.pre .ok{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:20px;height:20px;border-radius:999px;background:var(--primary);color:var(--on-primary)}
+.pre .ok svg{width:14px;height:14px}
+.hint{margin:14px 6px 2px;color:var(--on-var);font-size:.85rem}
+.plabel{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px;margin:18px 6px 8px;color:var(--on-var);font-size:.8rem;font-weight:500}
+.plabel .text{height:32px;margin:-8px -8px -8px 0;padding:0 10px 0 8px;font-size:.8rem}
+.plabel+.presets{margin-top:0}
+
+/* Snackbar */
+.snack{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:50;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 32px);min-height:48px;padding:6px 8px 6px 20px;border-radius:12px;background:var(--inv);color:var(--on-inv);font-size:.9rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;transform:translate(-50%,12px);transition:opacity .2s var(--ease),transform .2s var(--ease)}
+.snack span{padding:8px 12px 8px 0}
+.snack button{flex:none;height:36px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--inv-primary);font-weight:500;cursor:pointer}
+.snack.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+body.modal .snack{top:calc(16px + env(safe-area-inset-top));bottom:auto;transform:translate(-50%,-12px)}
+body.modal .snack.show{transform:translate(-50%,0)}
+.nojs{max-width:680px;margin:0 auto;padding:16px;text-align:center}
+
+@media (hover:hover){
+  #daynight button:hover{background:var(--c-high)}
+  #daynight button[aria-pressed="true"]:hover{background:var(--primary-c)}
+  .btn:hover:not(:disabled){background:color-mix(in srgb,var(--on-primary) 10%,var(--primary))}
+  .text:hover,.icon-btn:hover,.clear:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}
+  .tonal:hover:not(:disabled),.fab:hover{background:color-mix(in srgb,var(--on-primary-c) 8%,var(--primary-c))}
+  .loc:hover:not(.sel){background:color-mix(in srgb,var(--tint-on) 6%,var(--c))}
+  .lpin:not(.none):hover{background:color-mix(in srgb,currentColor 14%,transparent)}
+  .lpin.on:hover{background:var(--primary)}
+  .open:hover{background:color-mix(in srgb,var(--on) 5%,transparent)}
+  .sb:hover:not(:disabled){background:var(--c-highest)}
+  .pre:hover{background:var(--c-highest)}
+  .qchip:hover{background:var(--c-high)}
+  .icons button:hover:not([aria-pressed="true"]){background:var(--c-highest)}
+  .seg button:hover:not([aria-pressed="true"]){background:var(--c-high)}
+  .picks button:hover:not([aria-pressed="true"]){background:var(--c-high)}
+  .foldh button:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}
+  .lowchip:hover{filter:brightness(.97)}
+}
+@media (max-width:520px){
+  main{padding:20px 12px 120px}
+  header{gap:12px}
+  .lbl{display:none}
+  #daynight button{padding:0 10px}
+  .loc{padding:12px 8px 10px 12px;gap:8px}
+  .rowin{padding:8px 10px 8px 6px}
+  .open{gap:12px}
+}
+@media (max-width:400px){
+  .wide{display:none}
+  .lpin{padding:0 6px 0 8px}
+}
+@media (max-width:520px){
+  .lugs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .loc.lug{padding:12px 12px 14px;column-gap:10px}
+  .lug .av{width:36px;height:36px;border-radius:12px}
+  .lug .av svg{width:20px;height:20px}
+  .lug .lm{font-size:.75rem}
+}
+@media (max-width:440px){.seg.full.c4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:370px){
+  .sb{width:36px;height:36px}
+  .sv{min-width:28px}
+  .av{width:40px;height:40px}
+  .gauge{width:34px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="app" aria-hidden="true" id="appIcon"></span>
+  <div class="hd">
+    <h1>Kit</h1>
+    <p class="sub" id="sub">&nbsp;</p>
+  </div>
+  <div id="daynight" role="group" aria-label="Day or night mode"><button type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><span class="lbl">Day</span></button><button type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="lbl">Night</span></button></div>
+</header>
+
+<div id="sync" class="sync" role="status" hidden><span id="syncIcon"></span><span id="syncText">Offline</span></div>
+<section id="down" class="card notice" hidden><p>Kit isn't answering and there's no copy on this phone yet. Trying again by itself.</p></section>
+
+<label class="field" id="searchField">
+  <span id="searchIcon"></span>
+  <input id="q" type="search" placeholder="Find anything" aria-label="Find an item" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+  <button type="button" class="clear" id="qx" aria-label="Clear search" hidden></button>
+</label>
+
+<div id="home">
+  <div id="lowwrap" hidden>
+    <div class="sec"><h2>Running low</h2><span class="aside" id="lowAside"></span></div>
+    <div id="low" class="lowlist"></div>
+  </div>
+  <div class="sec"><h2>Places</h2><span class="acts"><button type="button" class="text" id="bagAdd" aria-label="Add a bag to Places"><span id="bagAddIcon"></span>Bag</button><button type="button" class="text" id="lockAdd" aria-label="Add a gym locker"><span id="lockAddIcon"></span>Locker</button></span></div>
+  <div id="locs" class="locs" role="group" aria-label="Places"></div>
+  <div id="lugwrap">
+    <div class="sec"><h2 class="foldh"><button type="button" id="lugToggle" aria-expanded="true" aria-controls="lugBody">Luggage<span id="lugChev"></span></button></h2><span class="aside" id="lugAside"></span><span class="acts"><button type="button" class="text" id="lugAdd" aria-label="Add a bag to Luggage"><span id="lugAddIcon"></span>Bag</button></span></div>
+    <div class="fold" id="lugBody"><div><div id="lugs" class="lugs" role="group" aria-label="Luggage"></div></div></div>
+  </div>
+  <div class="sec"><h2 id="listTitle">&nbsp;</h2><button type="button" class="icon-btn pedit" id="placeEdit" aria-label="Rename this place or change its PIN"></button><span class="aside" id="listAside"></span></div>
+  <ul id="list" class="list" aria-labelledby="listTitle"></ul>
+  <div id="empty" class="empty" hidden>
+    <p id="emptyText"></p>
+    <div class="quick" id="quick"></div>
+  </div>
+</div>
+
+<div id="results" hidden>
+  <div class="sec"><h2 id="resTitle">Results</h2><span class="aside" id="resAside"></span></div>
+  <ul id="reslist" class="list"></ul>
+  <div id="resEmpty" class="empty" hidden><p>Nothing matches that.</p></div>
+</div>
+
+<div class="foot" id="foot"></div>
+</main>
+
+<button type="button" class="fab" id="fab" aria-label="Add an item"><span id="fabIcon"></span><span>Add</span></button>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<section class="sheet" id="addSheet" role="dialog" aria-modal="true" aria-labelledby="addH" tabindex="-1" hidden>
+  <div class="stick">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="shead">
+      <h2 id="addH">Add to</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close"></button>
+    </div>
+    <div class="seg full" id="addLocs" role="group" aria-label="Where it goes"></div>
+    <form class="addform" id="addForm" autocomplete="off">
+      <label class="field"><span id="guessIcon"></span><input id="addName" maxlength="48" placeholder="Type a name, or tap one below" aria-label="Item name" autocapitalize="sentences" enterkeyhint="done"></label>
+      <button class="btn" id="addBtn" type="submit" disabled><span id="addBtnIcon"></span>Add</button>
+    </form>
+    <p class="hint" id="addHint" hidden></p>
+  </div>
+  <div id="presets"></div>
+</section>
+
+<section class="sheet" id="editSheet" role="dialog" aria-modal="true" aria-label="Edit item" tabindex="-1" hidden>
+  <div class="stick">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="shead">
+      <button type="button" class="av big" id="eIconBtn" aria-label="Change icon" aria-expanded="false"></button>
+      <label class="field"><input id="eName" maxlength="48" aria-label="Name" autocapitalize="sentences" enterkeyhint="done"></label>
+      <button type="button" class="icon-btn" data-close aria-label="Close"></button>
+    </div>
+  </div>
+  <div class="icons" id="eIcons" hidden></div>
+  <div class="erows">
+    <div class="erow col">
+      <span class="el">Note</span>
+      <label class="field"><input id="eNote" maxlength="80" placeholder="Add a note" aria-label="Note" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></label>
+    </div>
+    <div class="erow">
+      <span class="el">Quantity<small id="eQtyHint"></small></span>
+      <div class="step" id="eQty"></div>
+    </div>
+    <div class="erow">
+      <span class="el">Track as<small id="eKindHint"></small></span>
+      <div class="seg" id="eKind"><button type="button" data-kind="count">Count</button><button type="button" data-kind="level">Level</button></div>
+    </div>
+    <div class="erow" id="eMinRow">
+      <span class="el">Low at<small id="eMinHint"></small></span>
+      <div class="step" id="eMin"></div>
+    </div>
+    <label class="erow" id="eRemindRow">
+      <span class="el">Remind me<small id="eRemindHint"></small></span>
+      <input type="checkbox" class="switch" id="eRemind" role="switch">
+    </label>
+    <div class="erow col">
+      <span class="el">Kept in</span>
+      <div class="segs" id="eLoc" role="group" aria-label="Kept in"></div>
+    </div>
+  </div>
+  <div class="sacts">
+    <button type="button" class="text danger" id="eDel"></button>
+    <button type="button" class="btn" data-close>Done</button>
+  </div>
+</section>
+
+<section class="sheet" id="lockSheet" role="dialog" aria-modal="true" aria-labelledby="lH" tabindex="-1" hidden>
+  <div class="stick">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="shead">
+      <span class="av big a5" id="lIcon" aria-hidden="true"></span>
+      <h2 id="lH">Add a locker</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close"></button>
+    </div>
+  </div>
+  <form id="lForm" autocomplete="off" novalidate>
+    <div class="erows">
+      <div class="erow col">
+        <span class="el">Name<small id="lNameHint">Its number, or where it is</small></span>
+        <label class="field"><input id="lName" maxlength="32" placeholder="e.g. 47, or pool 12" aria-label="Name" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next"></label>
+      </div>
+      <div class="erow col" id="lPinRow">
+        <span class="el">PIN<small>Digits only. Dots on the main screen until you tap the eye</small></span>
+        <label class="field pinbox"><span id="lPinIcon"></span><input id="lPin" class="mask" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="16" placeholder="Type the code" aria-label="PIN" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button type="button" class="clear" id="lEye" aria-label="Show PIN" aria-pressed="false"></button></label>
+      </div>
+      <div class="erow col" id="lIconRow" hidden>
+        <span class="el">Looks like</span>
+        <div class="picks" id="lIcons" role="group" aria-label="Icon"></div>
+      </div>
+      <div class="erow col" id="lGroupRow" hidden>
+        <span class="el">Goes in<small id="lGroupHint"></small></span>
+        <div class="seg full c2" id="lGroup" role="group" aria-label="Section"><button type="button" data-group="main">Places</button><button type="button" data-group="luggage">Luggage</button></div>
+      </div>
+      <div class="erow" id="lPackRow" hidden>
+        <span class="el">Back home?<small id="lPackHint"></small></span>
+        <button type="button" class="tonal" id="lPack">Unpack all</button>
+      </div>
+    </div>
+    <div class="sacts">
+      <button type="button" class="text danger" id="lDel"></button>
+      <button type="submit" class="btn" id="lOk">Add</button>
+    </div>
+  </form>
+</section>
+
+<div id="snack" class="snack" role="status" aria-live="polite"></div>
+<noscript><p class="nojs">Kit needs JavaScript switched on.</p></noscript>
+
+<script>
+"use strict";
+const ICONS = {"bag":"M16,5V4A2,2 0 0,0 14,2H10A2,2 0 0,0 8,4V5A4,4 0 0,0 4,9V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V9A4,4 0 0,0 16,5M10,4H14V5H10V4M12,9L14,11L12,13L10,11L12,9M18,16H9V18H8V16H6V15H18V16Z","locker":"M8,2H16A2,2 0 0,1 18,4V20A2,2 0 0,1 16,22H8A2,2 0 0,1 6,20V4A2,2 0 0,1 8,2M8,4V20H16V4H8M10,13H12V17H10V13M10,6H14V7.5H10V6M10,9H14V10.5H10V9Z","toothpaste":"M17.86 1.5L12.91 6.43L15.03 8.55L16.09 7.5L15.03 6.43L17.86 3.6L18.92 4.66L20 3.6M21.4 3.6L15.56 9.44L13.43 10.15L3 20.57L4.43 22L10.08 16.33L14.33 20.57L18.57 16.33L14.33 12.09L14.5 11.9L16.63 11.19L21.4 6.43C22.18 5.65 22.18 4.38 21.4 3.6M6.55 4.31L2.31 8.55L7.26 13.5L11.5 9.26M18.22 18.1L16.09 20.22L17.5 21.63L19.63 19.5Z","toothbrush":"M12.91 6.43L15.03 8.55L16.09 7.5L15.03 6.43L17.86 3.6L18.92 4.66L20 3.6L17.86 1.5M3 20.57L4.43 22L14.5 11.9L16.63 11.19L21.4 6.43C22.18 5.65 22.18 4.38 21.4 3.6L15.55 9.44L13.43 10.15Z","floss":"M7,2C4,2 2,5 2,8C2,10.11 3,13 4,14C5,15 6,22 8,22C12.54,22 10,15 12,15C14,15 11.46,22 16,22C18,22 19,15 20,14C21,13 22,10.11 22,8C22,5 20,2 17,2C14,2 14,3 12,3C10,3 10,2 7,2Z","floss-brushes":"M7,2C4,2 2,5 2,8C2,10.11 3,13 4,14C5,15 6,22 8,22C12.54,22 10,15 12,15C14,15 11.46,22 16,22C18,22 19,15 20,14C21,13 22,10.11 22,8C22,5 20,2 17,2C14,2 14,3 12,3C10,3 10,2 7,2M7,4C9,4 10,5 12,5C14,5 15,4 17,4C18.67,4 20,6 20,8C20,9.75 19.14,12.11 18.19,13.06C17.33,13.92 16.06,19.94 15.5,19.94C15.29,19.94 15,18.88 15,17.59C15,15.55 14.43,13 12,13C9.57,13 9,15.55 9,17.59C9,18.88 8.71,19.94 8.5,19.94C7.94,19.94 6.67,13.92 5.81,13.06C4.86,12.11 4,9.75 4,8C4,6 5.33,4 7,4Z","mouthwash":"M18.32,8H5.67L5.23,4H18.77M12,19A3,3 0 0,1 9,16C9,14 12,10.6 12,10.6C12,10.6 15,14 15,16A3,3 0 0,1 12,19M3,2L5,20.23C5.13,21.23 5.97,22 7,22H17C18,22 18.87,21.23 19,20.23L21,2H3Z","shampoo":"M13 4H11L10 2H14L13 4M19 13V22H5V13C5 10.24 7.24 8 10 8V6H9V5H15V6H14V8C16.76 8 19 10.24 19 13Z","conditioner":"M13 4H11L10 2H14L13 4M19 13V22H5V13C5 10.24 7.24 8 10 8V6H9V5H15V6H14V8C16.76 8 19 10.24 19 13M17 13C17 11.35 15.65 10 14 10H10C8.35 10 7 11.35 7 13V20H17V13Z","shower-gel":"M21,14V15C21,16.91 19.93,18.57 18.35,19.41L19,22H17L16.5,20C16.33,20 16.17,20 16,20H8C7.83,20 7.67,20 7.5,20L7,22H5L5.65,19.41C4.07,18.57 3,16.91 3,15V14H2V12H20V5A1,1 0 0,0 19,4C18.5,4 18.12,4.34 18,4.79C18.63,5.33 19,6.13 19,7H13A3,3 0 0,1 16,4C16.06,4 16.11,4 16.17,4C16.58,2.84 17.69,2 19,2A3,3 0 0,1 22,5V14H21V14M19,14H5V15A3,3 0 0,0 8,18H16A3,3 0 0,0 19,15V14Z","soap":"M17 5L17.62 6.37L19 7L17.62 7.63L17 9L16.36 7.63L15 7L16.36 6.37L17 5M11 6.13V4H13C13.57 4 14.1 4.17 14.55 4.45L16 3C15.15 2.39 14.13 2 13 2H7.5V4H9V6.14C7.23 6.5 5.81 7.8 5.26 9.5H9.24L15 11.65V11.03C15 8.61 13.28 6.59 11 6.13M1 22H5V11H1V22M20 17H13L10.91 16.27L11.24 15.33L13 16H15.82C16.47 16 17 15.47 17 14.82C17 14.33 16.69 13.89 16.23 13.71L8.97 11H7V20L14 22L22 19C22 17.9 21.11 17 20 17M20 14C21.1 14 22 13.1 22 12S20 8 20 8 18 10.9 18 12 18.9 14 20 14Z","deodorant":"M10,4H12V6H10V4M7,3H9V5H7V3M7,6H9V8H7V6M6,8V10H4V8H6M6,5V7H4V5H6M6,2V4H4V2H6M13,22A2,2 0 0,1 11,20V10A2,2 0 0,1 13,8V7H14V4H17V7H18V8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H13M13,10V20H18V10H13Z","hair":"M22 9A4.32 4.32 0 0 1 19.78 8.45A3.4 3.4 0 0 0 18 8V7A4.32 4.32 0 0 1 20.22 7.55A3.4 3.4 0 0 0 22 8M22 6A3.4 3.4 0 0 1 20.22 5.55A4.32 4.32 0 0 0 18 5V6A3.4 3.4 0 0 1 19.78 6.45A4.32 4.32 0 0 0 22 7M22 10A3.4 3.4 0 0 1 20.22 9.55A4.32 4.32 0 0 0 18 9V10A3.4 3.4 0 0 1 19.78 10.45A4.32 4.32 0 0 0 22 11M10 12.73A70.39 70.39 0 0 0 17 11V4S10.5 2 7.5 2A5.5 5.5 0 0 0 6.12 12.82L7 19H8A3 3 0 0 0 9.46 21.33A3.15 3.15 0 0 1 11 24H12A4.12 4.12 0 0 0 10.09 20.55C9.39 20 9 19.63 9 19H10M7.5 10A2.5 2.5 0 1 1 10 7.5A2.5 2.5 0 0 1 7.5 10Z","razor":"M20 8C19.45 8 19 7.55 19 7C19 6.45 19.45 6 20 6V5H4V6C4.55 6 5 6.45 5 7C5 7.55 4.55 8 4 8H2V15H4C4.55 15 5 15.45 5 16C5 16.55 4.55 17 4 17V18H20V17C19.45 17 19 16.55 19 16C19 15.45 19.45 15 20 15H22V8H20M20 12H19V13H17V12H13.41C13.2 12.58 12.65 13 12 13S10.8 12.58 10.59 12H7V13H5V12H4V11H5V10H7V11H10.59C10.8 10.42 11.35 10 12 10S13.2 10.42 13.41 11H17V10H19V11H20V12Z","cologne":"M16.72 10.43C14.68 8.39 14.5 4.66 14.5 4H13V6H9V4H7C7 2.9 7.9 2 9 2H16V3C16 3.08 16.04 7.63 17.78 9.37L16.72 10.43M17 2V4H18V2H17M15 12C13 10 13 7 13 7H9V9C9 10 9 10 8 11S7 13 7 13V20C7 21.1 7.9 22 9 22H13C14.1 22 15 21.1 15 20V12Z","cotton-buds":"M3 3H15V5H3V3M2 21H16V6H2V21M5 12H7.5V9.5H10.5V12H13V15H10.5V17.5H7.5V15H5V12M20 6C18.3 6 17 7.8 17 10C17 11.8 17.8 13.2 19 13.8V21H21V13.8C22.2 13.3 23 11.8 23 10C23 7.8 21.7 6 20 6Z","skincare":"M15.5 6.5C15.5 5.66 17 4 17 4S18.5 5.66 18.5 6.5C18.5 7.33 17.83 8 17 8S15.5 7.33 15.5 6.5M19.5 15C20.88 15 22 13.88 22 12.5C22 10.83 19.5 8 19.5 8S17 10.83 17 12.5C17 13.88 18.12 15 19.5 15M16 12V22H4V12C4 9.03 6.16 6.57 9 6.09V4H7V2H13C14.13 2 15.15 2.39 16 3L14.56 4.44C14.1 4.17 13.57 4 13 4H11V6.09C13.84 6.57 16 9.03 16 12Z","moisturiser":"M15.5 6.5C15.5 5.66 17 4 17 4S18.5 5.66 18.5 6.5C18.5 7.33 17.83 8 17 8S15.5 7.33 15.5 6.5M19.5 15C20.88 15 22 13.88 22 12.5C22 10.83 19.5 8 19.5 8S17 10.83 17 12.5C17 13.88 18.12 15 19.5 15M16 12V20C16 21.1 15.1 22 14 22H6C4.9 22 4 21.1 4 20V12C4 9.03 6.16 6.57 9 6.09V4H7V2H13C14.13 2 15.15 2.39 16 3L14.56 4.44C14.1 4.17 13.57 4 13 4H11V6.09C13.84 6.57 16 9.03 16 12M14 12C14 9.79 12.21 8 10 8S6 9.79 6 12V20H14V12Z","face-wash":"M18.41 3.41L16 4.5L18.41 5.59L19.5 8L20.6 5.59L23 4.5L20.6 3.41L19.5 1M12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22C17.5 22 22 17.5 22 12C22 10.53 21.67 9.13 21.1 7.87L19.86 10.59C19.94 11.05 20 11.5 20 12C20 16.43 16.43 20 12 20C7.57 20 4 16.43 4 12C4 11.96 4 11.91 4 11.87A10 10 0 0 0 9.74 6.31A10 10 0 0 0 17.5 10A10 10 0 0 0 18.83 9.91L17.35 6.65L12.6 4.5L16.13 2.9C14.87 2.33 13.47 2 12 2M9 11.75A1.25 1.25 0 0 0 7.75 13A1.25 1.25 0 0 0 9 14.25A1.25 1.25 0 0 0 10.25 13A1.25 1.25 0 0 0 9 11.75M15 11.75A1.25 1.25 0 0 0 13.75 13A1.25 1.25 0 0 0 15 14.25A1.25 1.25 0 0 0 16.25 13A1.25 1.25 0 0 0 15 11.75Z","sunscreen":"M21 11C21 16.55 17.16 21.74 12 23C6.84 21.74 3 16.55 3 11V5L12 1L21 5V11M12 21C15.75 20 19 15.54 19 11.22V6.3L12 3.18L5 6.3V11.22C5 15.54 8.25 20 12 21M12 8.89C13.6 8.89 14.89 10.18 14.89 11.78S13.6 14.67 12 14.67 9.11 13.37 9.11 11.78 10.41 8.89 12 8.89M12 6L13.38 8C12.96 7.82 12.5 7.73 12 7.73S11.05 7.82 10.62 8L12 6M7 8.89L9.4 8.69C9.06 9 8.74 9.34 8.5 9.76C8.25 10.18 8.1 10.62 8 11.08L7 8.89M7 14.67L8.03 12.5C8.11 12.93 8.27 13.38 8.5 13.8C8.75 14.23 9.06 14.59 9.4 14.88L7 14.67M17 8.89L16 11.08C15.9 10.62 15.74 10.18 15.5 9.76C15.26 9.34 14.95 9 14.6 8.68L17 8.89M17 14.67L14.6 14.87C14.94 14.58 15.25 14.22 15.5 13.8C15.74 13.38 15.89 12.93 15.97 12.5L17 14.67M12 17.55L10.61 15.57C11.04 15.72 11.5 15.82 12 15.82C12.5 15.82 12.95 15.72 13.37 15.57L12 17.55Z","lip-balm":"M9 23C8.45 23 8 22.55 8 22V13C8 12.45 8.45 12 9 12H15C15.55 12 16 12.45 16 13V22C16 22.55 15.55 23 15 23H9M10 11C9.45 11 9 10.55 9 10V5.25C9 5.25 11 3 11.75 1C12.83 1.67 13.92 2.33 14.46 3.83C15 5.33 15 7.67 15 10C15 10.55 14.55 11 14 11H10Z","serum":"M15.5 6.5C15.5 5.66 17 4 17 4S18.5 5.66 18.5 6.5C18.5 7.33 17.83 8 17 8S15.5 7.33 15.5 6.5M19.5 15C20.88 15 22 13.88 22 12.5C22 10.83 19.5 8 19.5 8S17 10.83 17 12.5C17 13.88 18.12 15 19.5 15M13 14H11V12H9V14H7V16H9V18H11V16H13V14M16 12V20C16 21.1 15.1 22 14 22H6C4.9 22 4 21.1 4 20V12C4 9.03 6.16 6.57 9 6.09V4H7V2H13C14.13 2 15.15 2.39 16 3L14.56 4.44C14.1 4.17 13.57 4 13 4H11V6.09C13.84 6.57 16 9.03 16 12M14 12C14 9.79 12.21 8 10 8S6 9.79 6 12V20H14V12Z","tshirt":"M16,21H8A1,1 0 0,1 7,20V12.07L5.7,13.07C5.31,13.46 4.68,13.46 4.29,13.07L1.46,10.29C1.07,9.9 1.07,9.27 1.46,8.88L7.34,3H9C9,4.1 10.34,5 12,5C13.66,5 15,4.1 15,3H16.66L22.54,8.88C22.93,9.27 22.93,9.9 22.54,10.29L19.71,13.12C19.32,13.5 18.69,13.5 18.3,13.12L17,12.12V20A1,1 0 0,1 16,21","trainers":"M2 15C2 15 2 12 4 12C4.68 12 5.46 11.95 6.28 11.82C7.2 12.54 8.5 13 10 13H10.25L8.56 11.29C8.91 11.18 9.25 11.05 9.59 10.91L11.5 12.82C11.89 12.74 12.25 12.63 12.58 12.5L10.55 10.45C10.85 10.28 11.14 10.11 11.43 9.91L13.5 12C13.8 11.79 14.04 11.56 14.25 11.32L12.22 9.29C12.46 9.07 12.7 8.83 12.92 8.58L14.79 10.45C14.91 10.14 15 9.83 15 9.5C15 8.65 14.55 7.89 13.84 7.28C13.89 7.19 13.95 7.1 14 7L15.53 6.23C16.38 7.17 18.14 7.84 20.25 7.97L20.3 8H21C21 8 22 9 22 12.5C22 13.07 22 13.57 21.96 14H19C17.9 14 16.58 14.26 15.3 14.5C14.12 14.76 12.9 15 12 15H2M21 17C21 17 21.58 17 21.86 15H19C17 15 14 16 12 16H2.28C2.62 16.6 3.26 17 4 17H21Z","formal-shoes":"M21.5,9V8H20.5L19.5,9H15L14,8H13L7,12H4A2,2 0 0,0 2,14V16H10L13,15H15V16H21.5V14C21.5,14 22,13 22,11.5C22,10 21.5,9 21.5,9Z","shirt":"M12 4A3.5 3.5 0 0 0 8.5 7.5H10.5A1.5 1.5 0 0 1 12 6A1.5 1.5 0 0 1 13.5 7.5A1.5 1.5 0 0 1 12 9C11.45 9 11 9.45 11 10V11.75L2.4 18.2A1 1 0 0 0 3 20H21A1 1 0 0 0 21.6 18.2L13 11.75V10.85A3.5 3.5 0 0 0 15.5 7.5A3.5 3.5 0 0 0 12 4M12 13.5L18 18H6Z","tie":"M6,2L10,6L7,17L12,22L17,17L14,6L18,2Z","flip-flops":"M10.74,11.72C11.21,12.95 11.16,14.23 9.75,14.74C6.85,15.81 6.2,13 6.16,12.86L10.74,11.72M5.71,10.91L10.03,9.84C9.84,8.79 10.13,7.74 10.13,6.5C10.13,4.82 8.8,1.53 6.68,2.06C4.26,2.66 3.91,5.35 4,6.65C4.12,7.95 5.64,10.73 5.71,10.91M17.85,19.85C17.82,20 17.16,22.8 14.26,21.74C12.86,21.22 12.8,19.94 13.27,18.71L17.85,19.85M20,13.65C20.1,12.35 19.76,9.65 17.33,9.05C15.22,8.5 13.89,11.81 13.89,13.5C13.89,14.73 14.17,15.78 14,16.83L18.3,17.9C18.38,17.72 19.89,14.94 20,13.65Z","swim":"M2,18C4.22,17 6.44,16 8.67,16C10.89,16 13.11,18 15.33,18C17.56,18 19.78,16 22,16V19C19.78,19 17.56,21 15.33,21C13.11,21 10.89,19 8.67,19C6.44,19 4.22,20 2,21V18M8.67,13C7.89,13 7.12,13.12 6.35,13.32L11.27,9.88L10.23,8.64C10.09,8.47 10,8.24 10,8C10,7.66 10.17,7.35 10.44,7.17L16.16,3.17L17.31,4.8L12.47,8.19L17.7,14.42C16.91,14.75 16.12,15 15.33,15C13.11,15 10.89,13 8.67,13M18,7A2,2 0 0,1 20,9A2,2 0 0,1 18,11A2,2 0 0,1 16,9A2,2 0 0,1 18,7Z","headphones":"M12,1C7,1 3,5 3,10V17A3,3 0 0,0 6,20H9V12H5V10A7,7 0 0,1 12,3A7,7 0 0,1 19,10V12H15V20H18A3,3 0 0,0 21,17V10C21,5 16.97,1 12,1Z","earbuds":"M5 3C3 3 2 5 2 6V11C2 12 3 14 5 14C5.61 14 6.32 13.72 7 13.27V20C7 20.55 7.45 21 8 21H9C9.55 21 10 20.55 10 20V8C10 6 7 3 5 3M8 10.23L5.91 11.6C5.4 11.93 5.08 12 5 12C4.3 12 4 11.08 4 11L4 6.03C4 5.92 4.3 5 5 5C5.9 5 8 7.1 8 8V10.23M16.5 15C17.2 15 17.87 14.89 18.5 14.68V20C18.5 20.55 18.05 21 17.5 21H15.5C14.95 21 14.5 20.55 14.5 20V14.68C15.13 14.89 15.8 15 16.5 15M16.5 3C13.46 3 11 5.46 11 8.5S13.46 14 16.5 14 22 11.54 22 8.5 19.54 3 16.5 3M16.5 12C14.57 12 13 10.43 13 8.5S14.57 5 16.5 5 20 6.57 20 8.5 18.43 12 16.5 12Z","padlock":"M12,17C10.89,17 10,16.1 10,15C10,13.89 10.89,13 12,13A2,2 0 0,1 14,15A2,2 0 0,1 12,17M18,20V10H6V20H18M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V10C4,8.89 4.89,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z","bottle":"M10 2V4H10.91C10.65 5.79 9 7.5 8 9V13.77C9.32 14.96 9.32 17.04 8 18.23V20C8 21.11 8.9 22 10 22H14C15.11 22 16 21.11 16 20V18.23C14.68 17.04 14.68 14.96 16 13.77V9C15 7.5 13.35 5.79 13.09 4H14V2M12 6.5C12.24 7 13.54 8.5 13.9 8.91L14 9V13C13.35 13.87 13 14.92 13 16C13 17.08 13.35 18.13 14 19V20H10V19C10.65 18.13 11 17.08 11 16C11 14.92 10.65 13.87 10 13V9L10.1 8.91C10.46 8.5 11.76 7 12 6.5Z","boxing-gloves":"M19,16V6H22V16H19M12,4C8,4 7,4 7,4C7,4 2,4 2,8V14C2,15.77 3,16.76 4.07,17.31C4.4,15.43 6.03,14 8,14H11V16H8A2,2 0 0,0 6,18C6,19.11 6.9,20 8,20H13C17,20 17,16 17,16V6C17,6 16,4 12,4Z","hand-wraps":"M21 7C21 5.62 19.88 4.5 18.5 4.5C18.33 4.5 18.16 4.5 18 4.55V4C18 2.62 16.88 1.5 15.5 1.5C15.27 1.5 15.04 1.53 14.83 1.59C14.46 .66 13.56 0 12.5 0C11.27 0 10.25 .89 10.04 2.06C9.87 2 9.69 2 9.5 2C8.12 2 7 3.12 7 4.5V10.39C6.66 10.08 6.24 9.85 5.78 9.73L5 9.5C4.18 9.29 3.31 9.61 2.82 10.35C2.44 10.92 2.42 11.66 2.67 12.3L5.23 18.73C6.5 21.91 9.57 24 13 24C17.42 24 21 20.42 21 16V7M19 16C19 19.31 16.31 22 13 22C10.39 22 8.05 20.41 7.09 18L4.5 11.45L5 11.59C5.5 11.71 5.85 12.05 6 12.5L7 15H9V4.5C9 4.22 9.22 4 9.5 4S10 4.22 10 4.5V12H12V2.5C12 2.22 12.22 2 12.5 2S13 2.22 13 2.5V12H15V4C15 3.72 15.22 3.5 15.5 3.5S16 3.72 16 4V12H18V7C18 6.72 18.22 6.5 18.5 6.5S19 6.72 19 7V16Z","card":"M22,3H2C0.91,3.04 0.04,3.91 0,5V19C0.04,20.09 0.91,20.96 2,21H22C23.09,20.96 23.96,20.09 24,19V5C23.96,3.91 23.09,3.04 22,3M22,19H2V5H22V19M14,17V15.75C14,14.09 10.66,13.25 9,13.25C7.34,13.25 4,14.09 4,15.75V17H14M9,7A2.5,2.5 0 0,0 6.5,9.5A2.5,2.5 0 0,0 9,12A2.5,2.5 0 0,0 11.5,9.5A2.5,2.5 0 0,0 9,7M14,7V8H20V7H14M14,9V10H20V9H14M14,11V12H18V11H14","dumbbell":"M20.57,14.86L22,13.43L20.57,12L17,15.57L8.43,7L12,3.43L10.57,2L9.14,3.43L7.71,2L5.57,4.14L4.14,2.71L2.71,4.14L4.14,5.57L2,7.71L3.43,9.14L2,10.57L3.43,12L7,8.43L15.57,17L12,20.57L13.43,22L14.86,20.57L16.29,22L18.43,19.86L19.86,21.29L21.29,19.86L19.86,18.43L22,16.29L20.57,14.86Z","charger":"M16 7V3H14V7H10V3H8V7C7 7 6 8 6 9V14.5L9.5 18V21H14.5V18L18 14.5V9C18 8 17 7 16 7M16 13.67L13.09 16.59L12.67 17H11.33L10.92 16.59L8 13.67V9.09C8 9.06 8.06 9 8.09 9H15.92C15.95 9 16 9.06 16 9.09V13.67Z","umbrella":"M12,4C8.9,4 6.18,6.03 5.3,9H18.7C17.82,6.04 15.09,4 12,4M12,2A9,9 0 0,1 21,11H13V19A3,3 0 0,1 10,22A3,3 0 0,1 7,19V18H9V19A1,1 0 0,0 10,20A1,1 0 0,0 11,19V11H3A9,9 0 0,1 12,2Z","keys":"M21 18H15V15H13.3C12.2 17.4 9.7 19 7 19C3.1 19 0 15.9 0 12S3.1 5 7 5C9.7 5 12.2 6.6 13.3 9H24V15H21V18M17 16H19V13H22V11H11.9L11.7 10.3C11 8.3 9.1 7 7 7C4.2 7 2 9.2 2 12S4.2 17 7 17C9.1 17 11 15.7 11.7 13.7L11.9 13H17V16M7 15C5.3 15 4 13.7 4 12S5.3 9 7 9 10 10.3 10 12 8.7 15 7 15M7 11C6.4 11 6 11.4 6 12S6.4 13 7 13 8 12.6 8 12 7.6 11 7 11Z","glasses":"M3,10C2.76,10 2.55,10.09 2.41,10.25C2.27,10.4 2.21,10.62 2.24,10.86L2.74,13.85C2.82,14.5 3.4,15 4,15H7C7.64,15 8.36,14.44 8.5,13.82L9.56,10.63C9.6,10.5 9.57,10.31 9.5,10.19C9.39,10.07 9.22,10 9,10H3M7,17H4C2.38,17 0.96,15.74 0.76,14.14L0.26,11.15C0.15,10.3 0.39,9.5 0.91,8.92C1.43,8.34 2.19,8 3,8H9C9.83,8 10.58,8.35 11.06,8.96C11.17,9.11 11.27,9.27 11.35,9.45C11.78,9.36 12.22,9.36 12.64,9.45C12.72,9.27 12.82,9.11 12.94,8.96C13.41,8.35 14.16,8 15,8H21C21.81,8 22.57,8.34 23.09,8.92C23.6,9.5 23.84,10.3 23.74,11.11L23.23,14.18C23.04,15.74 21.61,17 20,17H17C15.44,17 13.92,15.81 13.54,14.3L12.64,11.59C12.26,11.31 11.73,11.31 11.35,11.59L10.43,14.37C10.07,15.82 8.56,17 7,17M15,10C14.78,10 14.61,10.07 14.5,10.19C14.42,10.31 14.4,10.5 14.45,10.7L15.46,13.75C15.64,14.44 16.36,15 17,15H20C20.59,15 21.18,14.5 21.25,13.89L21.76,10.82C21.79,10.62 21.73,10.4 21.59,10.25C21.45,10.09 21.24,10 21,10H15Z","laptop":"M4,6H20V16H4M20,18A2,2 0 0,0 22,16V6C22,4.89 21.1,4 20,4H4C2.89,4 2,4.89 2,6V16A2,2 0 0,0 4,18H0V20H24V18H20Z","run":"M13.5,5.5C14.59,5.5 15.5,4.58 15.5,3.5C15.5,2.38 14.59,1.5 13.5,1.5C12.39,1.5 11.5,2.38 11.5,3.5C11.5,4.58 12.39,5.5 13.5,5.5M9.89,19.38L10.89,15L13,17V23H15V15.5L12.89,13.5L13.5,10.5C14.79,12 16.79,13 19,13V11C17.09,11 15.5,10 14.69,8.58L13.69,7C13.29,6.38 12.69,6 12,6C11.69,6 11.5,6.08 11.19,6.08L6,8.28V13H8V9.58L9.79,8.88L8.19,17L3.29,16L2.89,18L9.89,19.38Z","pill":"M4.22,11.29L11.29,4.22C13.64,1.88 17.43,1.88 19.78,4.22C22.12,6.56 22.12,10.36 19.78,12.71L12.71,19.78C10.36,22.12 6.56,22.12 4.22,19.78C1.88,17.43 1.88,13.64 4.22,11.29M5.64,12.71C4.59,13.75 4.24,15.24 4.6,16.57L10.59,10.59L14.83,14.83L18.36,11.29C19.93,9.73 19.93,7.2 18.36,5.64C16.8,4.07 14.27,4.07 12.71,5.64L5.64,12.71Z","plaster":"M17.73,12L21.71,8.04C22.1,7.65 22.1,7 21.71,6.63L17.37,2.29C17,1.9 16.35,1.9 15.96,2.29L12,6.27L8,2.29C7.8,2.1 7.55,2 7.29,2C7.04,2 6.78,2.1 6.59,2.29L2.25,6.63C1.86,7 1.86,7.65 2.25,8.04L6.23,12L2.25,16C1.86,16.39 1.86,17 2.25,17.41L6.59,21.75C7,22.14 7.61,22.14 8,21.75L12,17.77L15.96,21.75C16.16,21.95 16.41,22.04 16.67,22.04C16.93,22.04 17.18,21.94 17.38,21.75L21.72,17.41C22.11,17 22.11,16.39 21.72,16L17.73,12M12,9A1,1 0 0,1 13,10A1,1 0 0,1 12,11A1,1 0 0,1 11,10A1,1 0 0,1 12,9M7.29,10.96L3.66,7.34L7.29,3.71L10.91,7.33L7.29,10.96M10,13A1,1 0 0,1 9,12A1,1 0 0,1 10,11A1,1 0 0,1 11,12A1,1 0 0,1 10,13M12,15A1,1 0 0,1 11,14A1,1 0 0,1 12,13A1,1 0 0,1 13,14A1,1 0 0,1 12,15M14,11A1,1 0 0,1 15,12A1,1 0 0,1 14,13A1,1 0 0,1 13,12A1,1 0 0,1 14,11M16.66,20.34L13.03,16.72L16.66,13.09L20.28,16.71L16.66,20.34Z","sanitiser":"M17 5L17.62 6.37L19 7L17.62 7.63L17 9L16.36 7.63L15 7L16.36 6.37L17 5M20 14C21.1 14 22 13.1 22 12S20 8 20 8 18 10.9 18 12 18.9 14 20 14M11 6.1V4H13C13.57 4 14.1 4.17 14.55 4.45L16 3C15.15 2.39 14.13 2 13 2H7.5V4H9V6.11C7.22 6.5 5.8 7.79 5.25 9.5H7.41C7.94 8.61 8.89 8 10 8C11.62 8 12.94 9.29 13 10.9L15 11.65V11C15 8.58 13.28 6.56 11 6.1M22 19V20L14 22.5L7 20.56V22H1V11H8.97L15.13 13.3C16.25 13.72 17 14.8 17 16H19C20.66 16 22 17.34 22 19M5 20V13H3V20H5M19.9 18.57C19.74 18.24 19.39 18 19 18H13.65C13.11 18 12.58 17.92 12.07 17.75L9.69 16.96L10.32 15.06L12.7 15.85C13 15.95 15 16 15 16C15 15.63 14.77 15.3 14.43 15.17L8.61 13H7V18.5L13.97 20.41L19.9 18.57Z","snack":"M20.87 10.5C20.6 10 20 10 20 10H18V9C18 8 17 8 17 8H15V7C15 6 14 6 14 6H13V4C13 3 12 3 12 3C7.03 3 3 7.03 3 12C3 16.97 7.03 21 12 21C16.97 21 21 16.97 21 12C21 11.5 20.96 11 20.87 10.5M11.32 18.96C12 18.82 12.5 18.22 12.5 17.5C12.5 16.67 11.83 16 11 16S9.5 16.67 9.5 17.5C9.5 18 9.76 18.47 10.16 18.74C7.54 18.04 5.5 15.81 5.09 13.12C5 12.61 5 12.11 5 11.62C5.07 12.39 5.71 13 6.5 13C7.33 13 8 12.33 8 11.5S7.33 10 6.5 10C5.82 10 5.25 10.46 5.07 11.08C5.47 8 7.91 5.5 11 5.07V6.5C11 7.33 11.67 8 12.5 8H13V8.5C13 9.33 13.67 10 14.5 10H16V10.5C16 11.33 16.67 12 17.5 12H19C19 16.08 15.5 19.36 11.32 18.96M9.5 9C8.67 9 8 8.33 8 7.5S8.67 6 9.5 6 11 6.67 11 7.5 10.33 9 9.5 9M13 12.5C13 13.33 12.33 14 11.5 14S10 13.33 10 12.5 10.67 11 11.5 11 13 11.67 13 12.5M18 14.5C18 15.33 17.33 16 16.5 16S15 15.33 15 14.5 15.67 13 16.5 13 18 13.67 18 14.5Z","protein":"M3 2L5 20.23C5.13 21.23 5.97 22 7 22H17C18 22 18.87 21.23 19 20.23L21 2H3M5.22 4H18.78L17 20H7L5.22 4Z","coffee":"M4,19H20V21H4V19M21.4,3.6C21,3.2 20.6,3 20,3H4V13C4,14.1 4.4,15 5.2,15.8C6,16.6 6.9,17 8,17H14C15.1,17 16,16.6 16.8,15.8C17.6,15 18,14.1 18,13V10H20C20.6,10 21,9.8 21.4,9.4C21.8,9 22,8.6 22,8V5C22,4.5 21.8,4 21.4,3.6M16,5V8L16,10V13C16,13.6 15.8,14 15.4,14.4C15,14.8 14.6,15 14,15H8C7.4,15 7,14.8 6.6,14.4C6.2,14 6,13.5 6,13V5H10V6.4L8.2,7.8C8,7.9 8,8.1 8,8.2V12.5C8,12.8 8.2,13 8.5,13H12.5C12.8,13 13,12.8 13,12.5V8.2C13,8 12.9,7.9 12.8,7.8L11,6.4V5H16M20,8H18V5H20V8Z","fruit":"M20,10C18.58,7.57 15.5,6.69 13,8V3H11V8C8.5,6.69 5.42,7.57 4,10C2,13 7,22 9,22C11,22 11,21 12,21C13,21 13,22 15,22C17,22 22,13 20,10M18.25,13.38C17.63,15.85 16.41,18.12 14.7,20C14.5,20 14.27,19.9 14.1,19.75C12.87,18.76 11.13,18.76 9.9,19.75C9.73,19.9 9.5,20 9.3,20C7.59,18.13 6.36,15.85 5.75,13.39C5.5,12.66 5.45,11.87 5.66,11.12C6.24,10.09 7.32,9.43 8.5,9.4C9.06,9.41 9.61,9.54 10.11,9.79L11,10.24H13L13.89,9.79C14.39,9.54 14.94,9.41 15.5,9.4C16.68,9.43 17.76,10.08 18.34,11.11C18.55,11.86 18.5,12.65 18.25,13.38M11,5C5.38,8.07 4.11,3.78 4.11,3.78C4.11,3.78 6.77,0.19 11,5Z","mug":"M2,21H20V19H2M20,8H18V5H20M20,3H4V13A4,4 0 0,0 8,17H14A4,4 0 0,0 18,13V10H20A2,2 0 0,0 22,8V5C22,3.89 21.1,3 20,3Z","documents":"M16 0H8C6.9 0 6 .9 6 2V18C6 19.1 6.9 20 8 20H20C21.1 20 22 19.1 22 18V6L16 0M20 18H8V2H15V7H20V18M4 4V22H20V24H4C2.9 24 2 23.1 2 22V4H4M10 10V12H18V10H10M10 14V16H15V14H10Z","pen":"M20.71,7.04C20.37,7.38 20.04,7.71 20.03,8.04C20,8.36 20.34,8.69 20.66,9C21.14,9.5 21.61,9.95 21.59,10.44C21.57,10.93 21.06,11.44 20.55,11.94L16.42,16.08L15,14.66L19.25,10.42L18.29,9.46L16.87,10.87L13.12,7.12L16.96,3.29C17.35,2.9 18,2.9 18.37,3.29L20.71,5.63C21.1,6 21.1,6.65 20.71,7.04M3,17.25L12.56,7.68L16.31,11.43L6.75,21H3V17.25Z","pencil":"M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z","suit":"M12 3C14.21 3 16 4.79 16 7S14.21 11 12 11 8 9.21 8 7 9.79 3 12 3M16 13.54C16 14.6 15.72 17.07 13.81 19.83L13 15L13.94 13.12C13.32 13.05 12.67 13 12 13S10.68 13.05 10.06 13.12L11 15L10.19 19.83C8.28 17.07 8 14.6 8 13.54C5.61 14.24 4 15.5 4 17V21H20V17C20 15.5 18.4 14.24 16 13.54Z","salsa-shoes":"M14 3.5C14 4.33 13.33 5 12.5 5S11 4.33 11 3.5 11.67 2 12.5 2 14 2.67 14 3.5M8.5 5C7.67 5 7 5.67 7 6.5S7.67 8 8.5 8 10 7.33 10 6.5 9.33 5 8.5 5M14 12L13.22 9.75H16.18L18.34 8.67C18.71 8.5 18.86 8.04 18.67 7.67C18.5 7.3 18.04 7.14 17.67 7.33L16.85 7.74L16.36 6.9C16.07 6.25 15.36 5.88 14.66 6.04L12.19 6.57C11.5 6.72 11 7.35 11 8.07V8.77L8.57 10.39H8.58C8.5 10.46 8.39 10.55 8.33 10.67L7.44 12.44L5.66 13.33C5.29 13.5 5.14 13.97 5.33 14.34C5.46 14.6 5.73 14.75 6 14.75C6.11 14.75 6.23 14.73 6.34 14.67L8.56 13.56L9.6 11.5L11 13C10 16 3 20 3 20S7 22 12 22 21 20 21 20 16 16 14 12M16.85 11.09L16.53 11.25H15.33L15.39 11.41C15.91 12.44 16.67 13.5 17.5 14.44L16.97 11.03L16.85 11.09Z","package":"M21,16.5C21,16.88 20.79,17.21 20.47,17.38L12.57,21.82C12.41,21.94 12.21,22 12,22C11.79,22 11.59,21.94 11.43,21.82L3.53,17.38C3.21,17.21 3,16.88 3,16.5V7.5C3,7.12 3.21,6.79 3.53,6.62L11.43,2.18C11.59,2.06 11.79,2 12,2C12.21,2 12.41,2.06 12.57,2.18L20.47,6.62C20.79,6.79 21,7.12 21,7.5V16.5M12,4.15L10.11,5.22L16,8.61L17.96,7.5L12,4.15M6.04,7.5L12,10.85L13.96,9.75L8.08,6.35L6.04,7.5M5,15.91L11,19.29V12.58L5,9.21V15.91M19,15.91V9.21L13,12.58V19.29L19,15.91Z","ui_plus":"M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z","ui_minus":"M19,13H5V11H19V13Z","ui_delete":"M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19M8,9H16V19H8V9M15.5,4L14.5,3H9.5L8.5,4H5V6H19V4H15.5Z","ui_bell":"M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z","ui_bellring":"M10,21H14A2,2 0 0,1 12,23A2,2 0 0,1 10,21M21,19V20H3V19L5,17V11C5,7.9 7.03,5.17 10,4.29C10,4.19 10,4.1 10,4A2,2 0 0,1 12,2A2,2 0 0,1 14,4C14,4.1 14,4.19 14,4.29C16.97,5.17 19,7.9 19,11V17L21,19M17,11A5,5 0 0,0 12,6A5,5 0 0,0 7,11V18H17V11M19.75,3.19L18.33,4.61C20.04,6.3 21,8.6 21,11H23C23,8.07 21.84,5.25 19.75,3.19M1,11H3C3,8.6 3.96,6.3 5.67,4.61L4.25,3.19C2.16,5.25 1,8.07 1,11Z","ui_close":"M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z","ui_check":"M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z","ui_search":"M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z","ui_pencil":"M14.06,9L15,9.94L5.92,19H5V18.08L14.06,9M17.66,3C17.41,3 17.15,3.1 16.96,3.29L15.13,5.12L18.88,8.87L20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18.17,3.09 17.92,3 17.66,3M14.06,6.19L3,17.25V21H6.75L17.81,9.94L14.06,6.19Z","ui_send":"M4 6.03L11.5 9.25L4 8.25L4 6.03M11.5 14.75L4 17.97V15.75L11.5 14.75M2 3L2 10L17 12L2 14L2 21L23 12L2 3Z","ui_alert":"M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z","ui_offline":"M19.8 22.6L17.15 20H6.5Q4.2 20 2.6 18.4T1 14.5Q1 12.58 2.19 11.08 3.38 9.57 5.25 9.15 5.33 8.95 5.4 8.76 5.5 8.57 5.55 8.35L1.4 4.2L2.8 2.8L21.2 21.2M6.5 18H15.15L7.1 9.95Q7.05 10.23 7.03 10.5 7 10.73 7 11H6.5Q5.05 11 4.03 12.03 3 13.05 3 14.5 3 15.95 4.03 17 5.05 18 6.5 18M11.13 14M21.6 18.75L20.15 17.35Q20.58 17 20.79 16.54 21 16.08 21 15.5 21 14.45 20.27 13.73 19.55 13 18.5 13H17V11Q17 8.93 15.54 7.46 14.08 6 12 6 11.33 6 10.7 6.16 10.07 6.33 9.5 6.68L8.05 5.23Q8.93 4.63 9.91 4.31 10.9 4 12 4 14.93 4 16.96 6.04 19 8.07 19 11 20.73 11.2 21.86 12.5 23 13.78 23 15.5 23 16.5 22.63 17.31 22.25 18.15 21.6 18.75M14.83 12.03Z","ui_eye":"M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9M12,4.5C17,4.5 21.27,7.61 23,12C21.27,16.39 17,19.5 12,19.5C7,19.5 2.73,16.39 1,12C2.73,7.61 7,4.5 12,4.5M3.18,12C4.83,15.36 8.24,17.5 12,17.5C15.76,17.5 19.17,15.36 20.82,12C19.17,8.64 15.76,6.5 12,6.5C8.24,6.5 4.83,8.64 3.18,12Z","ui_eyeoff":"M2,5.27L3.28,4L20,20.72L18.73,22L15.65,18.92C14.5,19.3 13.28,19.5 12,19.5C7,19.5 2.73,16.39 1,12C1.69,10.24 2.79,8.69 4.19,7.46L2,5.27M12,9A3,3 0 0,1 15,12C15,12.35 14.94,12.69 14.83,13L11,9.17C11.31,9.06 11.65,9 12,9M12,4.5C17,4.5 21.27,7.61 23,12C22.18,14.08 20.79,15.88 19,17.19L17.58,15.76C18.94,14.82 20.06,13.54 20.82,12C19.17,8.64 15.76,6.5 12,6.5C10.91,6.5 9.84,6.68 8.84,7L7.3,5.47C8.74,4.85 10.33,4.5 12,4.5M3.18,12C4.83,15.36 8.24,17.5 12,17.5C12.69,17.5 13.37,17.43 14,17.29L11.72,15C10.29,14.85 9.15,13.71 9,12.28L5.6,8.87C4.61,9.72 3.78,10.78 3.18,12Z","ui_dialpad":"M12,19A2,2 0 0,0 10,21A2,2 0 0,0 12,23A2,2 0 0,0 14,21A2,2 0 0,0 12,19M6,1A2,2 0 0,0 4,3A2,2 0 0,0 6,5A2,2 0 0,0 8,3A2,2 0 0,0 6,1M6,7A2,2 0 0,0 4,9A2,2 0 0,0 6,11A2,2 0 0,0 8,9A2,2 0 0,0 6,7M6,13A2,2 0 0,0 4,15A2,2 0 0,0 6,17A2,2 0 0,0 8,15A2,2 0 0,0 6,13M18,5A2,2 0 0,0 20,3A2,2 0 0,0 18,1A2,2 0 0,0 16,3A2,2 0 0,0 18,5M12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17A2,2 0 0,0 14,15A2,2 0 0,0 12,13M18,13A2,2 0 0,0 16,15A2,2 0 0,0 18,17A2,2 0 0,0 20,15A2,2 0 0,0 18,13M18,7A2,2 0 0,0 16,9A2,2 0 0,0 18,11A2,2 0 0,0 20,9A2,2 0 0,0 18,7M12,7A2,2 0 0,0 10,9A2,2 0 0,0 12,11A2,2 0 0,0 14,9A2,2 0 0,0 12,7M12,1A2,2 0 0,0 10,3A2,2 0 0,0 12,5A2,2 0 0,0 14,3A2,2 0 0,0 12,1Z","ui_chevron":"M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z","backpack":"M16,5V4A2,2 0 0,0 14,2H10A2,2 0 0,0 8,4V5A4,4 0 0,0 4,9V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V9A4,4 0 0,0 16,5M10,4H14V5H10V4M12,9L14,11L12,13L10,11L12,9M18,20H6V16H8V18H9V16H18V20M18,15H6V9A2,2 0 0,1 8,7H16A2,2 0 0,1 18,9V15Z","carry-on":"M14.6 21.4C15 21.8 15.4 22 16 22S17 21.8 17.4 21.4 18 20.6 18 20 17.8 19 17.4 18.6 16.5 18 16 18 15 18.2 14.6 18.6 14 19.4 14 20 14.2 21 14.6 21.4M6 19C6 19.5 6.2 20 6.6 20.4C7 20.8 7.5 21 8 21V7C7.5 7 7 7.2 6.6 7.6C6.2 8 6 8.5 6 9V19M16 2H12C12 2.5 12.2 3 12.6 3.4C13 3.8 13.5 4 14 4V7H9V21H13.2C13 20.5 13 20.2 13 20C13 19.2 13.3 18.5 13.9 17.9C14.5 17.3 15.2 17 16 17V2Z","suitcase":"M17.03 6C18.11 6 19 6.88 19 8V19C19 20.13 18.11 21 17.03 21C17.03 21.58 16.56 22 16 22C15.5 22 15 21.58 15 21H9C9 21.58 8.5 22 8 22C7.44 22 6.97 21.58 6.97 21C5.89 21 5 20.13 5 19V8C5 6.88 5.89 6 6.97 6H9V3C9 2.42 9.46 2 10 2H14C14.54 2 15 2.42 15 3V6H17.03M13.5 6V3.5H10.5V6H13.5M8 9V18H9.5V9H8M14.5 9V18H16V9H14.5M11.25 9V18H12.75V9H11.25Z","briefcase":"M20,6C20.58,6 21.05,6.2 21.42,6.59C21.8,7 22,7.45 22,8V19C22,19.55 21.8,20 21.42,20.41C21.05,20.8 20.58,21 20,21H4C3.42,21 2.95,20.8 2.58,20.41C2.2,20 2,19.55 2,19V8C2,7.45 2.2,7 2.58,6.59C2.95,6.2 3.42,6 4,6H8V4C8,3.42 8.2,2.95 8.58,2.58C8.95,2.2 9.42,2 10,2H14C14.58,2 15.05,2.2 15.42,2.58C15.8,2.95 16,3.42 16,4V6H20M4,8V19H20V8H4M14,6V4H10V6H14Z","tote":"M19 6H17C17 3.2 14.8 1 12 1S7 3.2 7 6H5C3.9 6 3 6.9 3 8V20C3 21.1 3.9 22 5 22H19C20.1 22 21 21.1 21 20V8C21 6.9 20.1 6 19 6M12 3C13.7 3 15 4.3 15 6H9C9 4.3 10.3 3 12 3M19 20H5V8H19V20M12 12C10.3 12 9 10.7 9 9H7C7 11.8 9.2 14 12 14S17 11.8 17 9H15C15 10.7 13.7 12 12 12Z","passport":"M6,2A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V4A2,2 0 0,0 18,2H6M12,5A5,5 0 0,1 17,10A5,5 0 0,1 12,15A5,5 0 0,1 7,10A5,5 0 0,1 12,5M12,6C11.59,6.62 11.25,7.29 11.04,8H12.96C12.75,7.29 12.42,6.62 12,6M10.7,6.22C9.78,6.53 9,7.17 8.54,8H10C10.18,7.38 10.4,6.78 10.7,6.22M13.29,6.22C13.59,6.78 13.82,7.38 14,8H15.46C15,7.17 14.21,6.54 13.29,6.22M8.13,9C8.05,9.32 8,9.65 8,10C8,10.35 8.05,10.68 8.13,11H9.82C9.78,10.67 9.75,10.34 9.75,10C9.75,9.66 9.78,9.33 9.82,9H8.13M10.83,9C10.78,9.32 10.75,9.66 10.75,10C10.75,10.34 10.78,10.67 10.83,11H13.17C13.21,10.67 13.25,10.34 13.25,10C13.25,9.66 13.21,9.32 13.17,9H10.83M14.18,9C14.22,9.33 14.25,9.66 14.25,10C14.25,10.34 14.22,10.67 14.18,11H15.87C15.95,10.68 16,10.35 16,10C16,9.65 15.95,9.32 15.87,9H14.18M8.54,12C9,12.83 9.78,13.46 10.7,13.78C10.4,13.22 10.18,12.63 10,12H8.54M11.04,12C11.25,12.72 11.59,13.38 12,14C12.42,13.38 12.75,12.72 12.96,12H11.04M14,12C13.82,12.63 13.59,13.22 13.29,13.78C14.21,13.46 15,12.83 15.46,12H14M7,17H17V19H7V17Z","licence":"M20 22.09L22.45 23.58L21.8 20.77L24 18.89L21.11 18.64L20 16L18.87 18.64L16 18.89L18.18 20.77L17.5 23.58L20 22.09M14.08 21H2C.91 20.96 .04 20.09 0 19V5C.04 3.91 .91 3.04 2 3H22C23.09 3.04 23.96 3.91 24 5V15.53C23.42 15 22.75 14.61 22 14.34V5H2V19H14.08C14.03 19.33 14 19.66 14 20C14 20.34 14.03 20.68 14.08 21M14 17H4V15.75C4 14.09 7.34 13.25 9 13.25C10.66 13.25 14 14.09 14 15.75V17M14 11H18V12H14V11M9 7C7.63 7 6.5 8.13 6.5 9.5C6.5 10.87 7.63 12 9 12C10.37 12 11.5 10.87 11.5 9.5C11.5 8.13 10.37 7 9 7M14 9H20V10H14V9M14 7H20V8H14V7Z","wallet":"M5,3C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V16.72C21.59,16.37 22,15.74 22,15V9C22,8.26 21.59,7.63 21,7.28V5A2,2 0 0,0 19,3H5M5,5H19V7H13A2,2 0 0,0 11,9V15A2,2 0 0,0 13,17H19V19H5V5M13,9H20V15H13V9M16,10.5A1.5,1.5 0 0,0 14.5,12A1.5,1.5 0 0,0 16,13.5A1.5,1.5 0 0,0 17.5,12A1.5,1.5 0 0,0 16,10.5Z","bank-card":"M20,8H4V6H20M20,18H4V12H20M20,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6C22,4.89 21.1,4 20,4Z","cash":"M3,6H21V18H3V6M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9M7,8A2,2 0 0,1 5,10V14A2,2 0 0,1 7,16H17A2,2 0 0,1 19,14V10A2,2 0 0,1 17,8H7Z","power-bank":"M12 20H4V6H12M12.67 4H11V2H5V4H3.33C2.6 4 2 4.6 2 5.33V20.67C2 21.4 2.6 22 3.33 22H12.67C13.41 22 14 21.41 14 20.67V5.33C14 4.6 13.4 4 12.67 4M11 16H5V19H11V16M11 7H5V10H11V7M11 11.5H5V14.5H11V11.5M23 10H20V3L15 13H18V21","adapter":"M7.5,10.5A1.5,1.5 0 0,1 9,12A1.5,1.5 0 0,1 7.5,13.5C6.66,13.5 6,12.83 6,12A1.5,1.5 0 0,1 7.5,10.5M16.5,10.5A1.5,1.5 0 0,1 18,12A1.5,1.5 0 0,1 16.5,13.5A1.5,1.5 0 0,1 15,12A1.5,1.5 0 0,1 16.5,10.5M4.22,2H19.78C21,2 22,3 22,4.22V19.78A2.22,2.22 0 0,1 19.78,22H4.22C3,22 2,21 2,19.78V4.22A2.22,2.22 0 0,1 4.22,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4Z","ereader":"M19 1L14 6V17L19 12.5V1M21 5V18.5C19.9 18.15 18.7 18 17.5 18C15.8 18 13.35 18.65 12 19.5V6C10.55 4.9 8.45 4.5 6.5 4.5C4.55 4.5 2.45 4.9 1 6V20.65C1 20.9 1.25 21.15 1.5 21.15C1.6 21.15 1.65 21.1 1.75 21.1C3.1 20.45 5.05 20 6.5 20C8.45 20 10.55 20.4 12 21.5C13.35 20.65 15.8 20 17.5 20C19.15 20 20.85 20.3 22.25 21.05C22.35 21.1 22.4 21.1 22.5 21.1C22.75 21.1 23 20.85 23 20.6V6C22.4 5.55 21.75 5.25 21 5M10 18.41C8.75 18.09 7.5 18 6.5 18C5.44 18 4.18 18.19 3 18.5V7.13C3.91 6.73 5.14 6.5 6.5 6.5C7.86 6.5 9.09 6.73 10 7.13V18.41Z","tablet":"M19,18H5V6H19M21,4H3C1.89,4 1,4.89 1,6V18A2,2 0 0,0 3,20H21A2,2 0 0,0 23,18V6C23,4.89 22.1,4 21,4Z","camera":"M20,4H16.83L15,2H9L7.17,4H4A2,2 0 0,0 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6A2,2 0 0,0 20,4M20,18H4V6H8.05L9.88,4H14.12L15.95,6H20V18M12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17A5,5 0 0,0 17,12A5,5 0 0,0 12,7M12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15Z","sunglasses":"M7,17H4C2.38,17 0.96,15.74 0.76,14.14L0.26,11.15C0.15,10.3 0.39,9.5 0.91,8.92C1.43,8.34 2.19,8 3,8H9C9.83,8 10.58,8.35 11.06,8.96C11.17,9.11 11.27,9.27 11.35,9.45C11.78,9.36 12.22,9.36 12.64,9.45C12.72,9.27 12.82,9.11 12.94,8.96C13.41,8.35 14.16,8 15,8H21C21.81,8 22.57,8.34 23.09,8.92C23.6,9.5 23.84,10.3 23.74,11.11L23.23,14.18C23.04,15.74 21.61,17 20,17H17C15.44,17 13.92,15.81 13.54,14.3L12.64,11.59C12.26,11.31 11.73,11.31 11.35,11.59L10.43,14.37C10.07,15.82 8.56,17 7,17Z","hat":"M19.11,11.92C19.13,11.71 19.14,11.5 19.14,11.29C19.14,7.86 17.71,4.14 16.28,4.14C14.85,4.14 13.42,5.57 12,5.57C10.57,5.57 9.14,4.14 7.71,4.14C6.28,4.14 4.86,7.79 4.86,11.29C4.86,11.5 4.86,11.71 4.88,11.92C7.22,12.45 9.6,12.72 12,12.71C14.45,12.71 16.83,12.44 19.11,11.92M3.45,18.18C9,19.85 14.96,19.86 20.54,18.18C20.96,18.04 21.33,17.77 21.59,17.41C21.85,17.05 22,16.61 22,16.17C22,15.72 21.86,15.29 21.61,14.92C21.35,14.56 21,14.29 20.56,14.14C17.86,15 15,15.45 12,15.45C9,15.45 6.13,15 3.43,14.14C3,14.29 2.65,14.57 2.39,14.93C2.14,15.29 2,15.72 2,16.17C2,17.11 2.61,17.9 3.45,18.18V18.18Z","pyjamas":"M18.73,18C15.4,21.69 9.71,22 6,18.64C2.33,15.31 2.04,9.62 5.37,5.93C6.9,4.25 9,3.2 11.27,3C7.96,6.7 8.27,12.39 12,15.71C13.63,17.19 15.78,18 18,18C18.25,18 18.5,18 18.73,18Z","earplugs":"M1,4.27L2.28,3L20,20.72L18.73,22L12.91,16.18C12.19,16.74 11.67,17.19 11.37,18.1C10.77,19.92 10,20.94 8.64,21.65C8.13,21.88 7.57,22 7,22A4,4 0 0,1 3,18H5A2,2 0 0,0 7,20C7.29,20 7.56,19.94 7.76,19.85C8.47,19.5 8.97,18.97 9.47,17.47C9.91,16.12 10.69,15.39 11.5,14.76L5.04,8.31C5,8.54 5,8.77 5,9H3C3,8.17 3.14,7.39 3.39,6.66L1,4.27M14.18,11.94C14.71,11 15,9.93 15,9C15,6.2 12.8,4 10,4C8.81,4 7.74,4.39 6.89,5.06L5.46,3.63C6.67,2.61 8.25,2 10,2C13.93,2 17,5.07 17,9C17,10.26 16.62,11.65 15.93,12.9L15.47,13.65L14.03,12.2L14.18,11.94M16.36,2.64L17.78,1.22C19.77,3.21 21,5.96 21,9C21,11.83 19.93,14.41 18.18,16.36L16.77,14.94C18.15,13.36 19,11.28 19,9C19,6.5 18,4.26 16.36,2.64M12.5,9C12.5,9.5 12.36,9.93 12.13,10.31L8.69,6.87C9.07,6.64 9.5,6.5 10,6.5A2.5,2.5 0 0,1 12.5,9Z","cubes":"M21,16.5C21,16.88 20.79,17.21 20.47,17.38L12.57,21.82C12.41,21.94 12.21,22 12,22C11.79,22 11.59,21.94 11.43,21.82L3.53,17.38C3.21,17.21 3,16.88 3,16.5V7.5C3,7.12 3.21,6.79 3.53,6.62L11.43,2.18C11.59,2.06 11.79,2 12,2C12.21,2 12.41,2.06 12.57,2.18L20.47,6.62C20.79,6.79 21,7.12 21,7.5V16.5M12,4.15L6.04,7.5L12,10.85L17.96,7.5L12,4.15M5,15.91L11,19.29V12.58L5,9.21V15.91M19,15.91V9.21L13,12.58V19.29L19,15.91Z","tag":"M21.41 11.58L12.41 2.58A2 2 0 0 0 11 2H4A2 2 0 0 0 2 4V11A2 2 0 0 0 2.59 12.42L11.59 21.42A2 2 0 0 0 13 22A2 2 0 0 0 14.41 21.41L21.41 14.41A2 2 0 0 0 22 13A2 2 0 0 0 21.41 11.58M13 20L4 11V4H11L20 13M6.5 5A1.5 1.5 0 1 1 5 6.5A1.5 1.5 0 0 1 6.5 5Z","pills":"M16.2 3.5C15.2 2.5 13.9 2 12.7 2S10.1 2.5 9.2 3.5L3.4 9.1C1.4 11.1 1.4 14.2 3.4 16.2S8.5 18.2 10.5 16.2L16.2 10.5C18.1 8.6 18.1 5.4 16.2 3.5M14.8 9.1L12 11.9L8.4 8.4L4 12.8C4 12 4.2 11.1 4.9 10.5L10.6 4.8C11.1 4.3 11.9 4 12.6 4S14.1 4.3 14.7 4.8C15.9 6.1 15.9 7.9 14.8 9.1M19.6 7.1C19.6 7.9 19.4 8.6 19.2 9.4C20.2 10.6 20.2 12.4 19.1 13.5L16.3 16.3L14.8 14.8L12 17.6C10.7 18.9 8.9 19.6 7.2 19.6C7.4 19.9 7.6 20.2 7.9 20.5C9.9 22.5 13 22.5 15 20.5L20.7 14.8C22.7 12.8 22.7 9.7 20.7 7.7C20.2 7.5 19.9 7.3 19.6 7.1Z","first-aid":"M10,3L8,5V7H5C3.85,7 3.12,8 3,9L2,19C1.88,20 2.54,21 4,21H20C21.46,21 22.12,20 22,19L21,9C20.88,8 20.06,7 19,7H16V5L14,3H10M10,5H14V7H10V5M11,10H13V13H16V15H13V18H11V15H8V13H11V10Z","towel":"M3,3H21A1,1 0 0,1 22,4A1,1 0 0,1 21,5H3A1,1 0 0,1 2,4A1,1 0 0,1 3,3Z M5,6.5H19V19.5A1.5,1.5 0 0,1 17.5,21H6.5A1.5,1.5 0 0,1 5,19.5Z M7.5,15V16.25H16.5V15Z M7.5,17.5V18.75H16.5V17.5Z","socks":"M8,2H15V4.5H8Z M8,5.75H15V12.25L19.45,15.2C21.6,16.6 20.6,20 18.1,20H12.5C10,20 8,18 8,15.5Z","shorts":"M4.75,2.5H19.25V4.75H4.75Z M4.75,6H19.25L20.75,20.5H13.75L12,11.25L10.25,20.5H3.25Z","floss-arches":"M19.10,14.30 L18.45,14.88 L17.73,15.36 L16.94,15.74 L16.12,16.02 L15.27,16.19 L14.40,16.25 L13.53,16.19 L12.68,16.02 L11.86,15.74 L11.08,15.36 L10.35,14.88 L9.70,14.30 L9.12,13.65 L8.64,12.92 L8.26,12.14 L7.98,11.32 L7.81,10.47 L7.75,9.60 L7.81,8.73 L7.98,7.88 L8.26,7.06 L8.64,6.27 L9.12,5.55 L9.70,4.90 L11.32,6.52 L10.95,6.95 L10.63,7.42 L10.38,7.94 L10.20,8.47 L10.09,9.03 L10.05,9.60 L10.09,10.17 L10.20,10.73 L10.38,11.26 L10.63,11.77 L10.95,12.25 L11.32,12.68 L11.75,13.05 L12.23,13.37 L12.74,13.62 L13.27,13.80 L13.83,13.91 L14.40,13.95 L14.97,13.91 L15.53,13.80 L16.06,13.62 L16.57,13.37 L17.05,13.05 L17.48,12.68 Z M19.44,13.49 L19.38,13.84 L19.22,14.17 L18.97,14.42 L18.64,14.58 L18.29,14.64 L17.93,14.58 L17.61,14.42 L17.36,14.17 L17.20,13.84 L17.14,13.49 L17.20,13.13 L17.36,12.81 L17.61,12.56 L17.93,12.40 L18.29,12.34 L18.64,12.40 L18.97,12.56 L19.22,12.81 L19.38,13.13 Z M11.66,5.71 L11.60,6.07 L11.44,6.39 L11.19,6.64 L10.87,6.80 L10.51,6.86 L10.16,6.80 L9.83,6.64 L9.58,6.39 L9.42,6.07 L9.36,5.71 L9.42,5.36 L9.58,5.03 L9.83,4.78 L10.16,4.62 L10.51,4.56 L10.87,4.62 L11.19,4.78 L11.44,5.03 L11.60,5.36 Z M3.93,22.13 L3.45,22.44 L2.90,22.55 L2.35,22.44 L1.87,22.13 L1.56,21.65 L1.45,21.10 L1.56,20.55 L1.87,20.07 L9.49,12.46 L9.96,12.15 L10.51,12.04 L11.07,12.15 L11.54,12.46 L11.85,12.93 L11.96,13.49 L11.85,14.04 L11.54,14.51 Z M10.16,6.06 L10.05,5.90 L10.01,5.71 L10.05,5.52 L10.16,5.36 L10.32,5.25 L10.51,5.21 L10.70,5.25 L10.86,5.36 L18.64,13.14 L18.75,13.30 L18.79,13.49 L18.75,13.68 L18.64,13.84 L18.48,13.95 L18.29,13.99 L18.10,13.95 L17.94,13.84 Z","goggles":"M7.30,7.40 L8.28,7.53 L9.20,7.91 L9.99,8.51 L10.59,9.30 L10.97,10.22 L11.10,11.20 L11.10,12.80 L10.97,13.78 L10.59,14.70 L9.99,15.49 L9.20,16.09 L8.28,16.47 L7.30,16.60 L6.50,16.60 L5.52,16.47 L4.60,16.09 L3.81,15.49 L3.21,14.70 L2.83,13.78 L2.70,12.80 L2.70,11.20 L2.83,10.22 L3.21,9.30 L3.81,8.51 L4.60,7.91 L5.52,7.53 L6.50,7.40 Z M17.50,7.40 L18.48,7.53 L19.40,7.91 L20.19,8.51 L20.79,9.30 L21.17,10.22 L21.30,11.20 L21.30,12.80 L21.17,13.78 L20.79,14.70 L20.19,15.49 L19.40,16.09 L18.48,16.47 L17.50,16.60 L16.70,16.60 L15.72,16.47 L14.80,16.09 L14.01,15.49 L13.41,14.70 L13.03,13.78 L12.90,12.80 L12.90,11.20 L13.03,10.22 L13.41,9.30 L14.01,8.51 L14.80,7.91 L15.72,7.53 L16.70,7.40 Z M12.70,10.70 L12.91,10.73 L13.10,10.81 L13.27,10.93 L13.39,11.10 L13.47,11.29 L13.50,11.50 L13.50,12.50 L13.47,12.71 L13.39,12.90 L13.27,13.07 L13.10,13.19 L12.91,13.27 L12.70,13.30 L11.30,13.30 L11.09,13.27 L10.90,13.19 L10.73,13.07 L10.61,12.90 L10.53,12.71 L10.50,12.50 L10.50,11.50 L10.53,11.29 L10.61,11.10 L10.73,10.93 L10.90,10.81 L11.09,10.73 L11.30,10.70 Z M2.30,10.50 L2.64,10.54 L2.95,10.67 L3.22,10.88 L3.43,11.15 L3.56,11.46 L3.60,11.80 L3.60,12.20 L3.56,12.54 L3.43,12.85 L3.22,13.12 L2.95,13.33 L2.64,13.46 L2.30,13.50 L1.80,13.50 L1.46,13.46 L1.15,13.33 L0.88,13.12 L0.67,12.85 L0.54,12.54 L0.50,12.20 L0.50,11.80 L0.54,11.46 L0.67,11.15 L0.88,10.88 L1.15,10.67 L1.46,10.54 L1.80,10.50 Z M22.20,10.50 L22.54,10.54 L22.85,10.67 L23.12,10.88 L23.33,11.15 L23.46,11.46 L23.50,11.80 L23.50,12.20 L23.46,12.54 L23.33,12.85 L23.12,13.12 L22.85,13.33 L22.54,13.46 L22.20,13.50 L21.70,13.50 L21.36,13.46 L21.05,13.33 L20.78,13.12 L20.57,12.85 L20.44,12.54 L20.40,12.20 L20.40,11.80 L20.44,11.46 L20.57,11.15 L20.78,10.88 L21.05,10.67 L21.36,10.54 L21.70,10.50 Z M6.50,9.20 L5.98,9.27 L5.50,9.47 L5.09,9.79 L4.77,10.20 L4.57,10.68 L4.50,11.20 L4.50,12.80 L4.57,13.32 L4.77,13.80 L5.09,14.21 L5.50,14.53 L5.98,14.73 L6.50,14.80 L7.30,14.80 L7.82,14.73 L8.30,14.53 L8.71,14.21 L9.03,13.80 L9.23,13.32 L9.30,12.80 L9.30,11.20 L9.23,10.68 L9.03,10.20 L8.71,9.79 L8.30,9.47 L7.82,9.27 L7.30,9.20 Z M16.70,9.20 L16.18,9.27 L15.70,9.47 L15.29,9.79 L14.97,10.20 L14.77,10.68 L14.70,11.20 L14.70,12.80 L14.77,13.32 L14.97,13.80 L15.29,14.21 L15.70,14.53 L16.18,14.73 L16.70,14.80 L17.50,14.80 L18.02,14.73 L18.50,14.53 L18.91,14.21 L19.23,13.80 L19.43,13.32 L19.50,12.80 L19.50,11.20 L19.43,10.68 L19.23,10.20 L18.91,9.79 L18.50,9.47 L18.02,9.27 L17.50,9.20 Z","swim-cap":"M3.6,15.6 C3.6,9.2 7.4,4.4 12,4.4 C16.6,4.4 20.4,9.2 20.4,15.6 Z M20.00,16.80 L20.36,16.85 L20.70,16.99 L20.99,17.21 L21.21,17.50 L21.35,17.84 L21.40,18.20 L21.40,18.20 L21.35,18.56 L21.21,18.90 L20.99,19.19 L20.70,19.41 L20.36,19.55 L20.00,19.60 L4.00,19.60 L3.64,19.55 L3.30,19.41 L3.01,19.19 L2.79,18.90 L2.65,18.56 L2.60,18.20 L2.60,18.20 L2.65,17.84 L2.79,17.50 L3.01,17.21 L3.30,16.99 L3.64,16.85 L4.00,16.80 Z","speedo":"M20.50,5.60 L20.78,5.64 L21.05,5.75 L21.28,5.92 L21.45,6.15 L21.56,6.42 L21.60,6.70 L21.60,7.10 L21.56,7.38 L21.45,7.65 L21.28,7.88 L21.05,8.05 L20.78,8.16 L20.50,8.20 L3.50,8.20 L3.22,8.16 L2.95,8.05 L2.72,7.88 L2.55,7.65 L2.44,7.38 L2.40,7.10 L2.40,6.70 L2.44,6.42 L2.55,6.15 L2.72,5.92 L2.95,5.75 L3.22,5.64 L3.50,5.60 Z M2.4,9.4 H21.6 C19.4,11.8 16.2,15.4 14.7,18.8 H9.3 C7.8,15.4 4.6,11.8 2.4,9.4 Z","underwear":"M19.70,4.60 L19.98,4.64 L20.25,4.75 L20.48,4.92 L20.65,5.15 L20.76,5.42 L20.80,5.70 L20.80,6.10 L20.76,6.38 L20.65,6.65 L20.48,6.88 L20.25,7.05 L19.98,7.16 L19.70,7.20 L4.30,7.20 L4.02,7.16 L3.75,7.05 L3.52,6.88 L3.35,6.65 L3.24,6.38 L3.20,6.10 L3.20,5.70 L3.24,5.42 L3.35,5.15 L3.52,4.92 L3.75,4.75 L4.02,4.64 L4.30,4.60 Z M3.2,8.4 H20.8 L21.4,18.4 H14.3 L12,13.6 L9.7,18.4 H2.6 Z","trousers":"M17.50,2.20 L17.73,2.23 L17.95,2.32 L18.14,2.46 L18.28,2.65 L18.37,2.87 L18.40,3.10 L18.40,3.70 L18.37,3.93 L18.28,4.15 L18.14,4.34 L17.95,4.48 L17.73,4.57 L17.50,4.60 L6.50,4.60 L6.27,4.57 L6.05,4.48 L5.86,4.34 L5.72,4.15 L5.63,3.93 L5.60,3.70 L5.60,3.10 L5.63,2.87 L5.72,2.65 L5.86,2.46 L6.05,2.32 L6.27,2.23 L6.50,2.20 Z M5.6,5.8 H18.4 L19.4,21.8 H14.2 L12,10.4 L9.8,21.8 H4.6 Z","jumper":"M8.6,3.2 C9.4,4.9 10.6,5.6 12,5.6 C13.4,5.6 14.6,4.9 15.4,3.2 L20.2,5.4 C21.4,6 22,7 22,8.3 V18.4 H18.6 V10.4 L17.8,10.4 V18.2 H6.2 V10.4 L5.4,10.4 V18.4 H2 V8.3 C2,7 2.6,6 3.8,5.4 Z M17.20,19.20 L17.36,19.22 L17.50,19.28 L17.62,19.38 L17.72,19.50 L17.78,19.64 L17.80,19.80 L17.80,20.60 L17.78,20.76 L17.72,20.90 L17.62,21.02 L17.50,21.12 L17.36,21.18 L17.20,21.20 L6.80,21.20 L6.64,21.18 L6.50,21.12 L6.38,21.02 L6.28,20.90 L6.22,20.76 L6.20,20.60 L6.20,19.80 L6.22,19.64 L6.28,19.50 L6.38,19.38 L6.50,19.28 L6.64,19.22 L6.80,19.20 Z M4.80,19.20 L4.96,19.22 L5.10,19.28 L5.22,19.38 L5.32,19.50 L5.38,19.64 L5.40,19.80 L5.40,20.60 L5.38,20.76 L5.32,20.90 L5.22,21.02 L5.10,21.12 L4.96,21.18 L4.80,21.20 L2.60,21.20 L2.44,21.18 L2.30,21.12 L2.18,21.02 L2.08,20.90 L2.02,20.76 L2.00,20.60 L2.00,19.80 L2.02,19.64 L2.08,19.50 L2.18,19.38 L2.30,19.28 L2.44,19.22 L2.60,19.20 Z M21.40,19.20 L21.56,19.22 L21.70,19.28 L21.82,19.38 L21.92,19.50 L21.98,19.64 L22.00,19.80 L22.00,20.60 L21.98,20.76 L21.92,20.90 L21.82,21.02 L21.70,21.12 L21.56,21.18 L21.40,21.20 L19.20,21.20 L19.04,21.18 L18.90,21.12 L18.78,21.02 L18.68,20.90 L18.62,20.76 L18.60,20.60 L18.60,19.80 L18.62,19.64 L18.68,19.50 L18.78,19.38 L18.90,19.28 L19.04,19.22 L19.20,19.20 Z","jacket":"M8.4,3.2 L11.4,6.4 V20.8 H6.2 V10.6 L5.4,10.6 V19.8 H2 V8.4 C2,7 2.6,6 3.8,5.4 Z M15.6,3.2 L12.6,6.4 V20.8 H17.8 V10.6 L18.6,10.6 V19.8 H22 V8.4 C22,7 21.4,6 20.2,5.4 Z","neck-pillow":"M16.93,5.56 L17.78,6.23 L18.54,7.01 L19.19,7.88 L19.73,8.83 L20.14,9.84 L20.43,10.89 L20.58,11.96 L20.59,13.05 L20.46,14.13 L20.20,15.19 L19.81,16.20 L19.29,17.16 L18.66,18.04 L17.92,18.84 L17.09,19.54 L16.17,20.12 L15.19,20.59 L14.15,20.93 L13.09,21.13 L12.00,21.20 L10.91,21.13 L9.85,20.93 L8.81,20.59 L7.83,20.12 L6.91,19.54 L6.08,18.84 L5.34,18.04 L4.71,17.16 L4.19,16.20 L3.80,15.19 L3.54,14.13 L3.41,13.05 L3.42,11.96 L3.57,10.89 L3.86,9.84 L4.27,8.83 L4.81,7.88 L5.46,7.01 L6.22,6.23 L7.07,5.56 L10.22,10.06 L9.92,10.31 L9.64,10.59 L9.41,10.90 L9.21,11.24 L9.06,11.60 L8.96,11.98 L8.91,12.37 L8.90,12.76 L8.95,13.15 L9.04,13.53 L9.18,13.90 L9.37,14.24 L9.60,14.56 L9.87,14.85 L10.17,15.10 L10.50,15.31 L10.85,15.48 L11.22,15.60 L11.61,15.68 L12.00,15.70 L12.39,15.68 L12.78,15.60 L13.15,15.48 L13.50,15.31 L13.83,15.10 L14.13,14.85 L14.40,14.56 L14.63,14.24 L14.82,13.90 L14.96,13.53 L15.05,13.15 L15.10,12.76 L15.09,12.37 L15.04,11.98 L14.94,11.60 L14.79,11.24 L14.59,10.90 L14.36,10.59 L14.08,10.31 L13.78,10.06 Z M18.11,7.81 L17.97,8.66 L17.58,9.42 L16.97,10.03 L16.21,10.42 L15.36,10.56 L14.51,10.42 L13.74,10.03 L13.13,9.42 L12.74,8.66 L12.61,7.81 L12.74,6.96 L13.13,6.19 L13.74,5.58 L14.51,5.19 L15.36,5.06 L16.21,5.19 L16.97,5.58 L17.58,6.19 L17.97,6.96 Z M11.39,7.81 L11.26,8.66 L10.87,9.42 L10.26,10.03 L9.49,10.42 L8.64,10.56 L7.79,10.42 L7.03,10.03 L6.42,9.42 L6.03,8.66 L5.89,7.81 L6.03,6.96 L6.42,6.19 L7.03,5.58 L7.79,5.19 L8.64,5.06 L9.49,5.19 L10.26,5.58 L10.87,6.19 L11.26,6.96 Z","eye-mask":"M3,9.2 C3,6.9 5.5,6 8.4,6 C10.2,6 11,7 12,7 C13,7 13.8,6 15.6,6 C18.5,6 21,6.9 21,9.2 V12.6 C21,15.6 18.6,17.2 16,17.2 C14.3,17.2 13.2,15.7 12,15.7 C10.8,15.7 9.7,17.2 8,17.2 C5.4,17.2 3,15.6 3,12.6 Z M2.60,9.60 L2.81,9.63 L3.00,9.71 L3.17,9.83 L3.29,10.00 L3.37,10.19 L3.40,10.40 L3.40,10.60 L3.37,10.81 L3.29,11.00 L3.17,11.17 L3.00,11.29 L2.81,11.37 L2.60,11.40 L1.40,11.40 L1.19,11.37 L1.00,11.29 L0.83,11.17 L0.71,11.00 L0.63,10.81 L0.60,10.60 L0.60,10.40 L0.63,10.19 L0.71,10.00 L0.83,9.83 L1.00,9.71 L1.19,9.63 L1.40,9.60 Z M22.60,9.60 L22.81,9.63 L23.00,9.71 L23.17,9.83 L23.29,10.00 L23.37,10.19 L23.40,10.40 L23.40,10.60 L23.37,10.81 L23.29,11.00 L23.17,11.17 L23.00,11.29 L22.81,11.37 L22.60,11.40 L21.40,11.40 L21.19,11.37 L21.00,11.29 L20.83,11.17 L20.71,11.00 L20.63,10.81 L20.60,10.60 L20.60,10.40 L20.63,10.19 L20.71,10.00 L20.83,9.83 L21.00,9.71 L21.19,9.63 L21.40,9.60 Z","tissues":"M19.60,11.00 L20.07,11.06 L20.50,11.24 L20.87,11.53 L21.16,11.90 L21.34,12.33 L21.40,12.80 L21.40,18.60 L21.34,19.07 L21.16,19.50 L20.87,19.87 L20.50,20.16 L20.07,20.34 L19.60,20.40 L4.40,20.40 L3.93,20.34 L3.50,20.16 L3.13,19.87 L2.84,19.50 L2.66,19.07 L2.60,18.60 L2.60,12.80 L2.66,12.33 L2.84,11.90 L3.13,11.53 L3.50,11.24 L3.93,11.06 L4.40,11.00 Z M7.70,12.60 L7.52,12.62 L7.35,12.69 L7.21,12.81 L7.09,12.95 L7.02,13.12 L7.00,13.30 L7.00,13.30 L7.02,13.48 L7.09,13.65 L7.21,13.79 L7.35,13.91 L7.52,13.98 L7.70,14.00 L16.30,14.00 L16.48,13.98 L16.65,13.91 L16.79,13.79 L16.91,13.65 L16.98,13.48 L17.00,13.30 L17.00,13.30 L16.98,13.12 L16.91,12.95 L16.79,12.81 L16.65,12.69 L16.48,12.62 L16.30,12.60 Z M7.4,11.8 C7.6,7.6 9.6,5 12,6.6 C14.4,5 16.4,7.6 16.6,11.8 Z","wash-bag":"M18.40,7.60 L19.23,7.71 L20.00,8.03 L20.66,8.54 L21.17,9.20 L21.49,9.97 L21.60,10.80 L21.60,16.40 L21.49,17.23 L21.17,18.00 L20.66,18.66 L20.00,19.17 L19.23,19.49 L18.40,19.60 L5.60,19.60 L4.77,19.49 L4.00,19.17 L3.34,18.66 L2.83,18.00 L2.51,17.23 L2.40,16.40 L2.40,10.80 L2.51,9.97 L2.83,9.20 L3.34,8.54 L4.00,8.03 L4.77,7.71 L5.60,7.60 Z M5.20,9.60 L5.04,9.62 L4.90,9.68 L4.78,9.78 L4.68,9.90 L4.62,10.04 L4.60,10.20 L4.60,10.20 L4.62,10.36 L4.68,10.50 L4.78,10.62 L4.90,10.72 L5.04,10.78 L5.20,10.80 L18.80,10.80 L18.96,10.78 L19.10,10.72 L19.22,10.62 L19.32,10.50 L19.38,10.36 L19.40,10.20 L19.40,10.20 L19.38,10.04 L19.32,9.90 L19.22,9.78 L19.10,9.68 L18.96,9.62 L18.80,9.60 Z M17.40,4.60 L17.71,4.64 L18.00,4.76 L18.25,4.95 L18.44,5.20 L18.56,5.49 L18.60,5.80 L18.60,7.80 L18.56,8.11 L18.44,8.40 L18.25,8.65 L18.00,8.84 L17.71,8.96 L17.40,9.00 L16.60,9.00 L16.29,8.96 L16.00,8.84 L15.75,8.65 L15.56,8.40 L15.44,8.11 L15.40,7.80 L15.40,5.80 L15.44,5.49 L15.56,5.20 L15.75,4.95 L16.00,4.76 L16.29,4.64 L16.60,4.60 Z","sack":"M7.2,8.6 H16.8 C19.8,11 21,14 21,16.6 C21,19.8 18.6,21.6 15.4,21.6 H8.6 C5.4,21.6 3,19.8 3,16.6 C3,14 4.2,11 7.2,8.6 Z M14.70,5.60 L14.93,5.63 L15.15,5.72 L15.34,5.86 L15.48,6.05 L15.57,6.27 L15.60,6.50 L15.60,6.70 L15.57,6.93 L15.48,7.15 L15.34,7.34 L15.15,7.48 L14.93,7.57 L14.70,7.60 L9.30,7.60 L9.07,7.57 L8.85,7.48 L8.66,7.34 L8.52,7.15 L8.43,6.93 L8.40,6.70 L8.40,6.50 L8.43,6.27 L8.52,6.05 L8.66,5.86 L8.85,5.72 L9.07,5.63 L9.30,5.60 Z M8.67,2.86 L8.54,2.62 L8.50,2.35 L8.57,2.09 L8.74,1.87 L8.98,1.74 L9.25,1.70 L9.51,1.77 L9.73,1.94 L12.53,5.14 L12.66,5.38 L12.70,5.65 L12.63,5.91 L12.46,6.13 L12.22,6.26 L11.95,6.30 L11.69,6.23 L11.47,6.06 Z M14.27,1.94 L14.49,1.77 L14.75,1.70 L15.02,1.74 L15.26,1.87 L15.43,2.09 L15.50,2.35 L15.46,2.62 L15.33,2.86 L12.53,6.06 L12.31,6.23 L12.05,6.30 L11.78,6.26 L11.54,6.13 L11.37,5.91 L11.30,5.65 L11.34,5.38 L11.47,5.14 Z"};
+
+/* Icon -> group. Group decides the tile colour and the sort order within a place. */
+const ICAT = {
+  toothpaste: "dental", toothbrush: "dental", floss: "dental", "floss-arches": "dental", "floss-brushes": "dental",
+  mouthwash: "dental",
+  shampoo: "body", conditioner: "body", "shower-gel": "body", soap: "body", deodorant: "body", hair: "body",
+  razor: "body", cologne: "body", "cotton-buds": "body",
+  skincare: "skin", moisturiser: "skin", "face-wash": "skin", sunscreen: "skin", "lip-balm": "skin", serum: "skin",
+  towel: "clothes", "flip-flops": "clothes", socks: "clothes", tshirt: "clothes", shorts: "clothes", trainers: "clothes",
+  "salsa-shoes": "clothes", speedo: "clothes", "swim-cap": "clothes", swim: "clothes",
+  suit: "clothes", shirt: "clothes", tie: "clothes", "formal-shoes": "clothes",
+  underwear: "clothes", trousers: "clothes", jumper: "clothes", jacket: "clothes", pyjamas: "clothes", hat: "clothes",
+  documents: "office", pen: "office", pencil: "office", laptop: "office",
+  passport: "docs", licence: "docs", wallet: "docs", "bank-card": "docs", cash: "docs",
+  goggles: "gear", headphones: "gear", earbuds: "gear", padlock: "gear", bottle: "gear", "boxing-gloves": "gear",
+  "hand-wraps": "gear", card: "gear", dumbbell: "gear", run: "gear", charger: "gear", umbrella: "gear", keys: "gear",
+  glasses: "gear", sunglasses: "gear", "power-bank": "gear", adapter: "gear", ereader: "gear", tablet: "gear", camera: "gear",
+  "neck-pillow": "gear", "eye-mask": "gear", earplugs: "gear",
+  pill: "health", pills: "health", plaster: "health", sanitiser: "health", tissues: "health",
+  mug: "food", coffee: "food", snack: "food", protein: "food", fruit: "food",
+  "wash-bag": "bags", sack: "bags", tote: "bags", cubes: "bags", tag: "bags",
+  backpack: "bags", "carry-on": "bags", suitcase: "bags", briefcase: "bags",
+  package: "other"
+};
+const GROUPS = ["docs", "dental", "body", "skin", "clothes", "office", "gear", "health", "food", "bags", "other"];
+const TONE = { docs: 7, dental: 2, body: 3, skin: 4, clothes: 1, office: 7, gear: 0, health: 6, food: 5, bags: 4, other: 7 };
+/* what a new bag can look like, and the colours new places get in turn */
+const BAG_ICONS = ["backpack", "carry-on", "suitcase", "bag", "briefcase", "tote"];
+const BAG_TONES = [2, 4, 1, 6, 3, 0, 5, 7];
+const BAG_NAMES = { backpack: "Backpack", "carry-on": "Carry-on", suitcase: "Suitcase", bag: "Holdall", briefcase: "Briefcase", tote: "Tote" };
+const FIXED = new Set(["bag", "f4", "fm1"]);  // the gym bag and the work lockers: renamed, never deleted (as in kit.py)
+
+/* name, icon, count|level, starting qty, low at, bell on, extra words that find it,
+   where it's usually kept (gym, work, travel, several with /, or any), true when it wants a note saying which */
+const PRESETS = [
+  ["Toothpaste", "toothpaste", "level", 4, 1, true, "paste sensodyne colgate", "any"],
+  ["Floss arches", "floss-arches", "level", 4, 1, true, "floss picks flossers arch pack", "any"],
+  ["Floss brushes", "floss-brushes", "count", 6, 2, true, "interdental tepe brushes", "any"],
+  ["Floss", "floss", "level", 4, 1, true, "dental tape string", "any"],
+  ["Toothbrush", "toothbrush", "count", 1, 0, false, "brush", "any"],
+  ["Mouthwash", "mouthwash", "level", 4, 1, true, "listerine rinse", "any"],
+  ["Shampoo", "shampoo", "level", 4, 1, true, "", "any"],
+  ["Conditioner", "conditioner", "level", 4, 1, true, "", "any"],
+  ["Shower gel", "shower-gel", "level", 4, 1, true, "body wash soap", "any"],
+  ["Deodorant", "deodorant", "level", 4, 1, true, "antiperspirant deo", "any"],
+  ["Skincare", "skincare", "level", 4, 1, true, "cream lotion", "any"],
+  ["Moisturiser", "moisturiser", "level", 4, 1, true, "moisturizer", "any"],
+  ["Face wash", "face-wash", "level", 4, 1, true, "cleanser", "any"],
+  ["Serum", "serum", "level", 4, 1, true, "retinol", "any"],
+  ["Sunscreen", "sunscreen", "level", 4, 1, true, "spf suncream sun", "any"],
+  ["Lip balm", "lip-balm", "level", 4, 1, true, "chapstick", "any"],
+  ["Hair product", "hair", "level", 4, 1, true, "wax gel clay pomade", "any"],
+  ["Razor", "razor", "count", 1, 0, false, "shaver blades", "any"],
+  ["Towel", "towel", "count", 1, 0, false, "", "any"],
+  ["Flip-flops", "flip-flops", "count", 1, 0, false, "sliders sandals slides", "any"],
+  ["Socks", "socks", "count", 2, 0, false, "", "gym/travel"],
+  ["T-shirt", "tshirt", "count", 1, 0, false, "tee top", "gym/travel"],
+  ["Shorts", "shorts", "count", 1, 0, false, "", "gym/travel"],
+  ["Trainers", "trainers", "count", 1, 0, false, "sneakers runners running", "gym/travel"],
+  ["Salsa shoes", "salsa-shoes", "count", 1, 0, false, "dance dancing shoes", "gym"],
+  ["Speedo", "speedo", "count", 1, 0, false, "swimmers trunks briefs swimwear swimming", "gym/travel"],
+  ["Swim cap", "swim-cap", "count", 1, 0, false, "swimming hat", "gym"],
+  ["Goggles", "goggles", "count", 1, 0, false, "swimming swim", "gym"],
+  ["Boxing gloves", "boxing-gloves", "count", 1, 0, false, "gloves", "gym"],
+  ["Hand wraps", "hand-wraps", "count", 1, 0, false, "wraps", "gym"],
+  ["Padlock", "padlock", "count", 1, 0, false, "lock luggage tsa", "gym/travel"],
+  ["Water bottle", "bottle", "count", 1, 0, false, "water", "gym/travel"],
+  ["Gym card", "card", "count", 1, 0, false, "pass membership", "gym"],
+  ["Protein", "protein", "level", 4, 1, false, "whey shake", "gym"],
+  ["Headphones", "headphones", "count", 1, 0, false, "", "any"],
+  ["Earbuds", "earbuds", "count", 1, 0, false, "earphones", "any"],
+  ["Snacks", "snack", "count", 4, 1, false, "bar", "any"],
+  ["Suit", "suit", "count", 1, 0, false, "blazer", "work/travel"],
+  ["Shirt", "shirt", "count", 1, 0, false, "spare clothes", "work/travel"],
+  ["Tie", "tie", "count", 1, 0, false, "", "work"],
+  ["Formal shoes", "formal-shoes", "count", 1, 0, false, "shoes", "work/travel"],
+  ["Mug", "mug", "count", 1, 0, false, "cup", "work"],
+  ["Documents", "documents", "count", 1, 0, false, "papers files passport letters", "work", true],
+  ["Pens", "pen", "count", 3, 1, false, "pen biro", "work/travel"],
+  ["Pencils", "pencil", "count", 2, 0, false, "pencil", "work"],
+  ["Tea and coffee", "coffee", "count", 10, 3, false, "tea coffee pods", "work"],
+  ["Umbrella", "umbrella", "count", 1, 0, false, "", "work/travel"],
+  ["Phone charger", "charger", "count", 1, 0, false, "cable usb plug", "any"],
+  ["Painkillers", "pill", "count", 8, 2, false, "paracetamol ibuprofen tablets", "any"],
+  ["Plasters", "plaster", "count", 6, 2, false, "bandage", "any"],
+  ["Glasses", "glasses", "count", 1, 0, false, "lenses", "any"],
+  ["Hand sanitiser", "sanitiser", "level", 4, 1, false, "hand gel sanitizer", "any"],
+  ["Tissues", "tissues", "count", 1, 0, false, "pocket tissues", "any"],
+  ["Tote bag", "tote", "count", 1, 0, false, "shopping bag canvas", "any"],
+  ["Cotton buds", "cotton-buds", "count", 1, 0, false, "q tips cotton swabs ear", "any"],
+  /* travelling: documents and money */
+  ["Passport", "passport", "count", 1, 0, false, "travel document id", "travel"],
+  ["ID card", "card", "count", 1, 0, false, "identity carta", "travel"],
+  ["Driving licence", "licence", "count", 1, 0, false, "license driving car patente", "travel"],
+  ["Wallet", "wallet", "count", 1, 0, false, "purse", "travel"],
+  ["Bank card", "bank-card", "count", 1, 0, false, "credit debit card revolut monzo amex", "travel"],
+  ["Cash", "cash", "count", 1, 0, false, "money euros pounds currency notes", "travel"],
+  ["Keys", "keys", "count", 1, 0, false, "house key", "travel"],
+  ["Travel documents", "documents", "count", 1, 0, false, "tickets boarding pass insurance booking itinerary visa", "travel", true],
+  /* tech */
+  ["Laptop", "laptop", "count", 1, 0, false, "macbook computer", "work/travel"],
+  ["Laptop charger", "charger", "count", 1, 0, false, "usb c power brick", "work/travel"],
+  ["Power bank", "power-bank", "count", 1, 0, false, "battery pack", "travel"],
+  ["Travel adapter", "adapter", "count", 1, 0, false, "plug converter eu uk socket", "travel"],
+  ["E-reader", "ereader", "count", 1, 0, false, "kindle kobo book", "travel"],
+  ["Tablet", "tablet", "count", 1, 0, false, "ipad", "travel"],
+  ["Camera", "camera", "count", 1, 0, false, "", "travel"],
+  /* clothes */
+  ["Underwear", "underwear", "count", 5, 0, false, "boxers briefs pants", "travel"],
+  ["Trousers", "trousers", "count", 2, 0, false, "jeans chinos pants", "travel"],
+  ["Jumper", "jumper", "count", 1, 0, false, "sweater hoodie pullover knit", "travel"],
+  ["Jacket", "jacket", "count", 1, 0, false, "coat raincoat", "travel"],
+  ["Pyjamas", "pyjamas", "count", 1, 0, false, "pajamas sleepwear nightwear", "travel"],
+  ["Sunglasses", "sunglasses", "count", 1, 0, false, "shades", "travel"],
+  ["Hat", "hat", "count", 1, 0, false, "cap beanie", "travel"],
+  /* toiletries, health, comfort */
+  ["Wash bag", "wash-bag", "count", 1, 0, false, "toiletry bag dopp kit toiletries", "travel"],
+  ["Liquids bag", "wash-bag", "count", 1, 0, false, "clear bag ziplock zip toiletries security 100ml", "travel"],
+  ["Medication", "pills", "count", 1, 0, false, "medicine meds prescription", "travel", true],
+  ["First aid kit", "first-aid", "count", 1, 0, false, "medical kit", "travel"],
+  ["Contact lenses", "glasses", "count", 1, 0, false, "contacts lens solution", "travel"],
+  ["Neck pillow", "neck-pillow", "count", 1, 0, false, "travel pillow", "travel"],
+  ["Eye mask", "eye-mask", "count", 1, 0, false, "sleep mask", "travel"],
+  ["Earplugs", "earplugs", "count", 1, 0, false, "ear plugs", "travel"],
+  /* bags in the bag */
+  ["Laundry bag", "sack", "count", 1, 0, false, "dirty clothes washing", "travel"],
+  ["Shoe bag", "sack", "count", 1, 0, false, "shoes", "gym/travel"],
+  ["Packing cubes", "cubes", "count", 3, 0, false, "organiser organizer", "travel"],
+  ["Luggage tags", "tag", "count", 1, 0, false, "label", "travel"]
+].map(([name, icon, kind, qty, min, remind, kw, use, note]) => ({ name, icon, kind, qty, min, remind, kw, use: use.split("/"), note: !!note }));
+const QUICK = {
+  gym: ["Toothpaste", "Floss arches", "Floss brushes", "Shampoo", "Skincare"],
+  work: ["Suit", "Mug", "Documents", "Pens", "Toothpaste"]
+};
+/* the order "For travelling" shows them in: papers, tech, clothes, toiletries, comfort, bags */
+const TRAVEL_ORDER = ["Passport", "ID card", "Driving licence", "Wallet", "Bank card", "Cash", "Keys", "Travel documents",
+  "Laptop", "Laptop charger", "Power bank", "Travel adapter", "E-reader", "Tablet", "Camera",
+  "Underwear", "Socks", "T-shirt", "Shirt", "Trousers", "Shorts", "Jumper", "Jacket", "Pyjamas", "Speedo", "Trainers",
+  "Formal shoes", "Suit", "Sunglasses", "Hat", "Wash bag", "Liquids bag", "Medication", "First aid kit", "Contact lenses",
+  "Neck pillow", "Eye mask", "Earplugs", "Water bottle", "Umbrella", "Padlock", "Laundry bag", "Shoe bag", "Packing cubes",
+  "Luggage tags", "Pens"];
+/* What a piece of luggage usually holds, by its icon. One tap adds the lot, none of it packed yet. */
+const BASICS = {
+  day: ["Passport", "ID card", "Wallet", "Bank card", "Cash", "Keys", "Travel documents", "Phone charger", "Power bank",
+    "Headphones", "Laptop", "Laptop charger", "Water bottle", "Tissues", "Hand sanitiser"],
+  cabin: ["Liquids bag", "Toothbrush", "Toothpaste", "Deodorant", "Lip balm", "Medication", "Painkillers", "Underwear",
+    "Socks", "T-shirt", "Pyjamas", "Travel adapter", "Neck pillow", "Eye mask", "Earplugs", "E-reader"],
+  hold: ["Underwear", "Socks", "T-shirt", "Shirt", "Trousers", "Shorts", "Jumper", "Jacket", "Pyjamas", "Trainers",
+    "Formal shoes", "Wash bag", "Shampoo", "Shower gel", "Razor", "Sunscreen", "First aid kit", "Laundry bag", "Shoe bag",
+    "Packing cubes", "Luggage tags", "Umbrella"]
+};
+const BASICS_OF = { backpack: "day", briefcase: "day", tote: "day", "carry-on": "cabin", suitcase: "hold", bag: "hold" };
+const LEVEL = ["Empty", "¼ left", "½ left", "¾ left", "Full"];
+const LEVEL_MIN = ["Empty", "¼", "½", "¾"];
+
+const root = document.documentElement;
+const $ = (s, el = document) => el.querySelector(s);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+};
+const touch = matchMedia("(pointer: coarse)").matches;
+
+function svg(name, cls) {
+  const ns = "http://www.w3.org/2000/svg";
+  const s = document.createElementNS(ns, "svg");
+  s.setAttribute("viewBox", "0 0 24 24");
+  s.setAttribute("aria-hidden", "true");
+  if (cls) s.setAttribute("class", cls);
+  const p = document.createElementNS(ns, "path");
+  p.setAttribute("d", ICONS[name] || ICONS.package);
+  p.setAttribute("fill", "currentColor");
+  s.appendChild(p);
+  return s;
+}
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "text") el.textContent = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c);
+  return el;
+}
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const groupOf = icon => ICAT[icon] || "other";
+const tone = icon => TONE[groupOf(icon)];
+const isLugPlace = l => !!l && l.group === "luggage";  // a packing list: 0 means not packed, never running low
+const isLugId = id => !!S && isLugPlace(S.locations.find(l => l.id === id));
+const isLow = it => it.qty <= it.min && !isLugId(it.loc);
+const topOf = it => it.kind === "level" ? 4 : 999;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const orderBy = gs => (a, b) => gs.indexOf(groupOf(a.icon)) - gs.indexOf(groupOf(b.icon)) || a.name.localeCompare(b.name, "en", { sensitivity: "base" });
+const order = orderBy(GROUPS);
+const packOrder = orderBy(["docs", "office", "gear", "clothes", "dental", "body", "skin", "health", "food", "bags", "other"]);  // papers and tech first
+function statusText(it) {
+  if (isLugId(it.loc)) return it.qty === 0 ? "Not packed"
+    : it.kind === "level" ? `Packed · ${LEVEL[it.qty]}` : it.qty === 1 ? "Packed" : `${it.qty} packed`;
+  if (it.qty === 0) return it.kind === "level" ? "Empty" : "None left";
+  const s = it.kind === "level" ? LEVEL[it.qty] : `${it.qty} left`;
+  return isLow(it) ? `Low · ${s}` : s;
+}
+function buzz() { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+function presetFor(name) {
+  const n = norm(name);
+  if (!n) return null;
+  let best = null, score = 0;
+  for (const p of PRESETS) {
+    const pn = norm(p.name);
+    if (pn === n) return p;
+    let s = 0;
+    for (const w of [pn, ...p.kw.split(" ").filter(Boolean)]) {  // the typed name contains one of its words
+      if ((" " + n + " ").includes(" " + w + " ") || (w.length > 4 && n.includes(w))) s = Math.max(s, w.length);
+    }
+    if (!s && pn.split(" ").includes(n)) s = n.length - 0.5;  // "hair" finds "Hair product"
+    if (s > score) { best = p; score = s; }
+  }
+  return best;
+}
+const presetFields = p => ({ name: p.name, icon: p.icon, kind: p.kind, qty: p.qty, min: p.min, remind: p.remind });
+function kindOf(id) {
+  const l = S && S.locations.find(x => x.id === id);
+  return isLugPlace(l) ? "travel" : !l || l.icon === "bag" ? "gym" : "work";
+}
+const byName = n => PRESETS.find(p => p.name === n);
+const basicsFor = l => BASICS[BASICS_OF[l && l.icon] || "hold"].map(byName).filter(Boolean);
+const listOf = a => a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
+const firstMain = () => S.locations.find(l => !isLugPlace(l)) || S.locations[0];
+const ordered = () => S.locations.filter(l => !isLugPlace(l)).concat(S.locations.filter(isLugPlace));  // Places, then Luggage
+
+/* ---------- state, offline copy and sync ----------
+   base    the last state the server confirmed. Saved on the phone, so Kit opens with no connection.
+   outbox  changes the server hasn't confirmed yet, in order, also saved on the phone.
+   S       what the page shows: base with the outbox played on top.
+   A change gets an id the first time it's sent and keeps it for every retry, and the server
+   remembers those ids, so a resend after a lost answer can never count twice.
+   Three kinds of thing change: items, lockers (the code-only ones you add) and places (PIN, name; bags of his
+   come and go, and a bag goes with everything in it). */
+const KINDS = {
+  item: { path: "items", list: s => s.items },
+  locker: { path: "lockers", list: s => s.lockers },
+  place: { path: "places", list: s => s.locations }
+};
+const tOf = op => op.t || "item";  // changes saved by the version before lockers are all items
+let base = null, S = null, outbox = [];
+let cur = store.get("kit-loc") || "bag";
+let lugOpen = store.get("kit-lug") !== "0";
+let query = "";
+let editId = null;
+let addLoc = null;
+let swiping = false;
+let online = true, lastSync = 0, syncTimer = 0, flushing = false, refreshing = false;
+let wantRefresh = false, offlineQueued = false, retryMs = 4000, epoch = 0;
+
+async function api(method, path, body, opId, ms = 9000) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  const opt = { method, cache: "no-store", headers: {}, keepalive: method !== "GET", signal: ctl.signal };
+  if (opId) opt.headers["X-Kit-Op"] = opId;
+  if (body !== undefined) { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
+  let r;
+  try { r = await fetch("api/" + path, opt); }
+  catch (e) { throw Object.assign(new Error("offline"), { net: true }); }
+  finally { clearTimeout(timer); }
+  let j = {};
+  try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw Object.assign(new Error(j.error || `HTTP ${r.status}`), { status: r.status, net: r.status >= 500 });
+  return j;
+}
+const local = id => S && S.items.find(x => x.id === id);
+const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, "0")).join("");
+function newId() {
+  let id;
+  do { id = hex(4); } while (local(id) || (S && (S.lockers.some(k => k.id === id) || S.locations.some(l => l.id === id)))
+    || outbox.some(o => o.id === id));
+  return id;
+}
+function saveLocal() {
+  store.set("kit-base", base ? JSON.stringify(base) : null);
+  store.set("kit-outbox", JSON.stringify(outbox));
+  store.set("kit-synced", String(lastSync));
+}
+function loadLocal() {
+  try {
+    base = JSON.parse(store.get("kit-base") || "null");
+    outbox = JSON.parse(store.get("kit-outbox") || "[]");
+    lastSync = Number(store.get("kit-synced")) || 0;
+    if (!Array.isArray(outbox)) outbox = [];
+    if (!base || !Array.isArray(base.items)) base = null;
+    else if (!Array.isArray(base.lockers)) base.lockers = [];
+  } catch (e) { base = null; outbox = []; }
+}
+
+function patchItem(it, op) {
+  const out = Object.assign({}, it, op.fields || {});
+  if (op.fields && "note" in op.fields && !op.fields.note) delete out.note;
+  if (op.delta) out.qty = out.qty + op.delta;
+  out.qty = clamp(out.qty, 0, topOf(out));
+  out.min = clamp(out.min, 0, topOf(out) - 1);
+  return out;
+}
+/* lockers and places: plain fields, an empty PIN means no PIN */
+function patchPlain(x, op) {
+  const out = Object.assign({}, x, op.fields || {});
+  if (op.fields && "pin" in op.fields && !op.fields.pin) delete out.pin;
+  if (op.fields && op.fields.group === "main") delete out.group;
+  return out;
+}
+const patchOf = t => t === "item" ? patchItem : patchPlain;
+function play(st, op) {
+  const t = tOf(op), list = KINDS[t].list(st);
+  const i = list.findIndex(x => x.id === op.id);
+  if (op.kind === "delete") {
+    if (i >= 0) list.splice(i, 1);
+    if (t === "place") st.items = st.items.filter(x => x.loc !== op.id);  // a bag goes with what's in it
+  } else if (op.kind === "create") {
+    const x = Object.assign({}, op.item);
+    if (i >= 0) list[i] = x;
+    else if (op.at != null) list.splice(clamp(op.at, 0, list.length), 0, x);  // an undone delete goes back where it was
+    else list.push(x);
+  } else if (i >= 0) list[i] = patchOf(t)(list[i], op);
+}
+function rebuild() {
+  if (!base) return;
+  const copy = a => (a || []).map(x => Object.assign({}, x));
+  const st = Object.assign({}, base, { items: copy(base.items), lockers: copy(base.lockers), locations: copy(base.locations) });
+  for (const op of outbox) play(st, op);
+  S = st;
+}
+/* b happened after a, same thing, a not sent yet: one op that does both (null when they cancel out) */
+function merge(a, b) {
+  const t = tOf(a);
+  if (b.kind === "delete") return a.kind === "create" ? null : { t, id: a.id, kind: "delete", prev: a.kind === "patch" ? a : a.prev || null };
+  if (b.kind === "create") return a.kind === "delete" ? a.prev || null : b;
+  if (a.kind === "create") return { t, id: a.id, kind: "create", item: patchOf(t)(a.item, b), at: a.at };
+  if (a.kind === "delete") return a;
+  const fields = Object.assign({}, a.fields, b.fields);
+  const delta = b.fields && "qty" in b.fields ? b.delta || 0 : (a.delta || 0) + (b.delta || 0);
+  return { t, id: a.id, kind: "patch", fields, delta };
+}
+function queue(op, wait = 0) {
+  let i = -1;
+  for (let k = outbox.length - 1; k >= 0; k--) if (outbox[k].id === op.id && tOf(outbox[k]) === tOf(op)) { i = k; break; }
+  if (i >= 0 && !outbox[i].opId) {
+    const m = merge(outbox[i], op);
+    if (m) outbox[i] = m; else outbox.splice(i, 1);
+  } else outbox.push(op);
+  if (!online) offlineQueued = true;
+  rebuild();
+  saveLocal();
+  renderSync();
+  schedule(wait);
+}
+function schedule(wait) {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(kick, wait);
+}
+function kick() { if (!base) refresh(); else if (outbox.length) flush(); else refresh(); }
+function setOnline(v) {
+  if (v) retryMs = 4000;
+  if (online === v) return;
+  online = v;
+  if (!v && outbox.length) offlineQueued = true;
+  renderSync();
+  if (S) renderFoot();
+}
+function goOffline() {
+  setOnline(false);
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(kick, retryMs);
+  retryMs = Math.min(retryMs * 2, 60000);
+}
+function sendOp(op) {
+  const t = tOf(op), path = KINDS[t].path;
+  if (op.kind === "create") return api("POST", path, Object.assign({}, op.item, op.at != null ? { at: op.at } : null), op.opId);
+  if (op.kind === "delete") {
+    return api("DELETE", `${path}/${op.id}`, undefined, op.opId)
+      .catch(e => { if (e.status === 404) return { [t]: null, rev: -2 }; throw e; });  // already gone is fine
+  }
+  const body = Object.assign({}, op.fields);
+  if (op.delta) body.delta = op.delta;
+  return api("PATCH", `${path}/${op.id}`, body, op.opId);
+}
+/* The server confirmed op: fold its answer into base. It answers {item}, {locker} or {place}. */
+function adopt(op, j) {
+  const t = tOf(op), list = KINDS[t].list(base), got = j[t];
+  const i = list.findIndex(x => x.id === op.id);
+  if (op.kind === "delete") {
+    if (i >= 0) list.splice(i, 1);
+    if (t === "place") base.items = base.items.filter(x => x.loc !== op.id);  // the server dropped what was in it too
+  } else if (!got) {
+    if (t === "place") wantRefresh = true;  // a place we changed is gone: fetch what there is
+    else if (i >= 0) list.splice(i, 1);
+  } else if (got.id !== op.id) {  // the server picked another id (clash): follow it
+    if (i >= 0) list.splice(i, 1);
+    list.push(got);
+    for (const o of outbox) {
+      if (o.id === op.id && tOf(o) === t) { o.id = got.id; if (o.item) o.item.id = got.id; }
+      if (t === "place" && tOf(o) === "item") {  // things on their way into it follow too
+        if (o.item && o.item.loc === op.id) o.item.loc = got.id;
+        if (o.fields && o.fields.loc === op.id) o.fields.loc = got.id;
+      }
+    }
+    if (t === "item" && editId === op.id) editId = got.id;
+    if (t !== "item" && lockT === t && lockId === op.id) lockId = got.id;
+    if (t === "place" && cur === op.id) { cur = got.id; store.set("kit-loc", cur); }
+    if (t === "place" && addLoc === op.id) addLoc = got.id;
+    if (shown === `${t}:${op.id}`) shown = `${t}:${got.id}`;
+  } else if (i >= 0) list[i] = got;
+  else if (t === "place" && op.at != null) list.splice(clamp(op.at, 0, list.length), 0, got);
+  else list.push(got);
+  if (j.rev === base.rev + 1) base.rev = j.rev;
+  else { base.rev = -1; wantRefresh = true; }  // someone else changed something too
+  epoch++;
+  lastSync = Date.now();
+}
+async function flush() {
+  if (flushing) return;
+  if (!base) return refresh();
+  flushing = true;
+  let sent = 0, gone = false;
+  try {
+    while (outbox.length) {
+      const op = outbox[0];
+      if (op.kind === "patch" && !op.delta && !Object.keys(op.fields || {}).length) { outbox.shift(); continue; }
+      if (!op.opId) { op.opId = hex(8); saveLocal(); }
+      let j;
+      try {
+        j = await sendOp(op);
+      } catch (e) {
+        if (e.net) { gone = true; break; }
+        outbox.splice(outbox.indexOf(op), 1);  // refused for good (item gone, bad value): drop it, say so
+        wantRefresh = true;
+        snack(e.status === 404 ? `That ${tOf(op)} was already gone` : `Couldn't save: ${e.message}`);
+        rebuild(); saveLocal(); render();
+        continue;
+      }
+      setOnline(true);
+      outbox.splice(outbox.indexOf(op), 1);
+      adopt(op, j);
+      sent++;
+      rebuild(); saveLocal();
+      const it = j.item && local(j.item.id);
+      if (tOf(op) === "place") render();  // a new name shows in lots of places
+      else if (tOf(op) === "locker") { renderLocs(); if (lockOpen()) fillLock(); }
+      else if (op.kind === "delete") renderSummary();  // already off the list
+      else if (it && j.item.id === op.id) refreshItem(it);
+      else render();
+    }
+  } finally {
+    flushing = false;
+  }
+  if (gone) { goOffline(); return; }
+  if (offlineQueued && sent) snack(`Back online · ${plural(sent, "change")} saved`);
+  offlineQueued = false;
+  renderSync();
+  if (wantRefresh) { wantRefresh = false; refresh(); }
+}
+let painted = false;
+/* Links in: #low from the ntfy reminder, #<place> from a Homepage tile row */
+function firstPaint() {
+  if (painted) return;
+  painted = true;
+  followLink();
+}
+function followLink() {
+  const want = decodeURIComponent(location.hash.slice(1));
+  if (!want || !S) return;
+  try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {}
+  if (want === "low") { if (!$("#lowwrap").hidden) $("#lowwrap").scrollIntoView({ block: "start" }); }
+  else if (S.locations.some(l => l.id === want) && want !== cur) { cur = want; store.set("kit-loc", cur); render(); }
+}
+window.addEventListener("hashchange", followLink);
+async function refresh() {
+  if (base && (outbox.length || flushing)) { wantRefresh = true; schedule(0); return; }
+  if (refreshing) return;
+  refreshing = true;
+  const mine = epoch;
+  try {
+    const j = await api("GET", "state", undefined, null, 6000);
+    if (!Array.isArray(j.lockers)) j.lockers = [];
+    setOnline(true);
+    lastSync = Date.now();
+    $("#down").hidden = true;
+    if (epoch !== mine || (base && outbox.length)) { wantRefresh = true; schedule(0); return; }  // changed meanwhile
+    if (base && j.rev === base.rev) {
+      base.remind = j.remind;
+      rebuild(); saveLocal(); renderFoot(); renderSync();
+      return;
+    }
+    base = j;
+    rebuild(); saveLocal(); render(); firstPaint();
+  } catch (e) {
+    if (!e.net) { snack(`Kit answered oddly: ${e.message}`); return; }
+    if (!base) $("#down").hidden = false;
+    goOffline();
+  } finally {
+    refreshing = false;
+  }
+}
+
+/* Every change shows at once and goes in the outbox; taps on one item merge into one request. */
+function change(id, fields, delta = 0, wait = 0) {
+  const it = local(id);
+  if (!it) return;
+  const moved = ["loc", "name", "icon", "kind"].some(k => k in fields && fields[k] !== it[k]);
+  queue({ id, kind: "patch", fields: Object.assign({}, fields), delta }, wait);
+  const now = local(id);
+  if (moved || !now) render(); else refreshItem(now);
+}
+function bump(id, d) {
+  const it = local(id);
+  if (!it) return;
+  if (clamp(it.qty + d, 0, topOf(it)) === it.qty) return;
+  buzz();
+  change(id, {}, d, 450);
+}
+
+function makeItem(fields, loc) {
+  const item = Object.assign({ kind: "count", qty: 1, min: 0, remind: false, icon: "package" }, fields,
+                             isLugId(loc) ? { kind: "count", qty: 0, min: 0, remind: false } : null,  // packing: not packed yet
+                             { id: newId(), loc, created: Date.now() });
+  item.name = String(item.name).replace(/\s+/g, " ").trim().slice(0, 48);
+  item.qty = clamp(item.qty, 0, topOf(item));
+  item.min = clamp(item.min, 0, topOf(item) - 1);
+  queue({ id: item.id, kind: "create", item });
+  return item;
+}
+function add(fields, loc) {
+  const item = makeItem(fields, loc);
+  render();
+  if (!$("#addSheet").hidden) renderPresets();
+  buzz();
+  snack(`Added ${item.name}`, "Undo", () => remove(item.id, true));
+  return item;
+}
+/* The basics for a bag in one go, skipping what's already in it; one Undo takes them all out again */
+function addMany(ps, loc) {
+  const have = new Set(S.items.filter(i => i.loc === loc).map(i => norm(i.name)));
+  const made = ps.filter(p => !have.has(norm(p.name))).map(p => makeItem(presetFields(p), loc));
+  if (!made.length) return;
+  render();
+  if (!$("#addSheet").hidden) renderPresets();
+  buzz();
+  snack(`Added ${plural(made.length, "item")}`, "Undo", () => {
+    for (const it of made) if (local(it.id)) queue({ id: it.id, kind: "delete" });
+    render();
+    if (!$("#addSheet").hidden) renderPresets();
+  });
+}
+/* Items like Documents open straight away so the note saying which ones can go in */
+function addPreset(p, loc) {
+  const it = add(presetFields(p), loc);
+  if (p.note) openEdit(it.id, true);
+}
+function remove(id, quiet) {
+  const it = local(id);
+  if (!it) return;
+  if (editId === id) closeSheet();
+  queue({ id, kind: "delete" });
+  render();
+  if (!$("#addSheet").hidden) renderPresets();
+  if (!quiet) snack(`Deleted ${it.name}`, "Undo", () => restore(it));
+}
+function restore(item) {
+  if (local(item.id)) return;
+  queue({ id: item.id, kind: "create", item: Object.assign({}, item) });
+  if (query) render(); else { cur = item.loc; render(); flash(item.id); }
+}
+
+/* ---------- rendering ---------- */
+function render() {
+  if (!S) return;
+  if (!S.locations.some(l => l.id === cur)) cur = firstMain().id;
+  if (!lugOpen && isLugId(cur)) { lugOpen = true; store.set("kit-lug", null); }  // a bag in there was asked for
+  renderSummary();
+  const searching = !!query;
+  $("#home").hidden = searching;
+  $("#results").hidden = !searching;
+  if (searching) renderResults(); else renderList();
+  if (editId) fillEdit();
+  if (lockOpen()) fillLock();
+}
+function renderSummary() {
+  const stock = S.items.filter(i => !isLugId(i.loc));  // luggage is a packing list, not stock
+  const lows = stock.filter(isLow);
+  $("#sub").replaceChildren(!stock.length ? "Gym bag and lockers in one place"
+    : lows.length ? h("span", null, `${lows.length} running low`, h("span", { class: "wide", text: ` · reminder at ${S.remind.at}` }))
+    : `All stocked · ${plural(stock.length, "item")}`);
+  renderLow(lows);
+  renderLocs();
+  renderFoot();
+  renderSync();
+}
+/* The pill under the header: only there while Kit can't be reached */
+function renderSync() {
+  const pill = $("#sync");
+  pill.hidden = online;
+  if (online) return;
+  const n = outbox.length;
+  $("#syncText").textContent = n ? `Offline · ${plural(n, "change")} will sync when Kit's back`
+    : lastSync ? `Offline · showing ${fmtWhen(new Date(lastSync))}` : "Offline";
+}
+function renderLow(lows) {
+  $("#lowwrap").hidden = !lows.length;
+  $("#lowAside").textContent = `Bell on: ntfy at ${S.remind.at}`;
+  const where = id => (S.locations.find(l => l.id === id) || {}).short || "";
+  const ix = new Map(ordered().map((l, i) => [l.id, i])), locIx = id => ix.has(id) ? ix.get(id) : 99;
+  $("#low").replaceChildren(...lows.slice().sort((a, b) => locIx(a.loc) - locIx(b.loc) || order(a, b)).map(it =>
+    h("button", { class: "lowchip" + (it.qty === 0 ? " out" : ""), type: "button", "aria-label": `${it.name} in ${where(it.loc)}, ${statusText(it)}`, onclick: () => jump(it.id) },
+      h("span", { class: "ic" }, svg(it.icon)),
+      h("span", { class: "lt" }, it.name, h("small", { text: " · " + where(it.loc) })),
+      it.remind ? svg("ui_bell", "bl") : null)));
+}
+/* The places, then any gym lockers; under them the luggage, folded away or not. Redrawn only when something
+   on them changed, so a tap is never lost. */
+let locsSig = "";
+function renderLocs() {
+  const stat = l => {
+    const its = S.items.filter(i => i.loc === l.id);
+    return [l, its.length, its.filter(isLow).length, its.filter(i => i.qty > 0).length];
+  };
+  const places = S.locations.filter(l => !isLugPlace(l)).map(stat), lugs = S.locations.filter(isLugPlace).map(stat);
+  if (shown && !pinOf(shown)) { shown = null; clearTimeout(shownT); }  // its PIN went (removed, deleted)
+  const sig = JSON.stringify([cur, shown, lugOpen, places, lugs, S.lockers.map(k => [k, since(k.created)])]);
+  if (sig === locsSig) return;
+  locsSig = sig;
+  const was = document.activeElement && document.activeElement.closest && document.activeElement.closest("#locs [data-key], #lugs [data-key]");
+  const focusKey = was ? was.dataset.key : null;
+  $("#locs").replaceChildren(...places.map(([l, n, lows]) => placeCard(l, n, lows)), ...S.lockers.map(lockerCard));
+  $("#lugs").replaceChildren(...(lugs.length ? lugs.map(([l, n, , packed]) => lugCard(l, n, packed))
+    : [h("p", { class: "lugnone", text: "No luggage. A bag you add here is a packing list: nothing in it ever runs low." })]));
+  const n = lugs.reduce((a, x) => a + x[1], 0), packed = lugs.reduce((a, x) => a + x[3], 0);
+  $("#lugAside").textContent = n ? `${packed} of ${n} packed` : lugs.length ? plural(lugs.length, "bag") : "";
+  $("#lugwrap").classList.toggle("shut", !lugOpen);
+  $("#lugBody").classList.toggle("shut", !lugOpen);
+  $("#lugBody").inert = !lugOpen;
+  $("#lugToggle").setAttribute("aria-expanded", String(lugOpen));
+  if (focusKey) { const b = $(`#home [data-key="${focusKey}"]`); if (b) b.focus({ preventScroll: true }); }
+}
+/* A piece of luggage: how much of its list is packed, as words and a bar */
+function lugCard(l, n, packed) {
+  const sel = l.id === cur, done = n > 0 && packed === n;
+  return h("button", { class: "loc lug" + (sel ? " sel" : "") + (done ? " done" : ""), type: "button", "data-key": `place:${l.id}:pick`,
+      "aria-pressed": String(sel), "aria-controls": "list", "aria-label": `${l.name}: ${n ? `${packed} of ${n} packed` : "nothing in it yet"}`,
+      onclick: () => selectLoc(l.id) },
+    h("span", { class: `av a${l.tone == null ? 7 : l.tone}` }, svg(l.icon)),
+    h("span", { class: "lt2" }, h("span", { class: "ln", text: l.short || l.name }),
+      h("span", { class: "lm", text: !n ? "Empty" : done ? "All packed" : `${packed} of ${n} packed` })),
+    h("span", { class: "bar" }, h("i", { style: `width:${n ? Math.round(packed / n * 100) : 0}%` })));
+}
+function setLug(open) {
+  lugOpen = open;
+  store.set("kit-lug", open ? null : "0");
+  if (!open && isLugId(cur)) { cur = firstMain().id; store.set("kit-loc", cur); }  // hiding it hides its list too
+  render();
+}
+function placeCard(l, n, lows) {
+  const sel = l.id === cur, key = "place:" + l.id;
+  return h("div", { class: "loc" + (sel ? " sel" : "") },
+    h("button", { class: "lhit", type: "button", "data-key": key + ":pick", "aria-pressed": String(sel), "aria-controls": "list",
+      "aria-label": `${l.name}: ${plural(n, "item")}${lows ? `, ${lows} low` : ""}`, onclick: () => selectLoc(l.id) }),
+    h("span", { class: `av a${l.tone == null ? 7 : l.tone}` }, svg(l.icon)),
+    h("span", { class: "ln", text: l.short || l.name }),
+    l.icon === "locker" ? pinPill(key, l.pin, l.name, () => openLocker("place", l.id, true)) : null,
+    h("span", { class: "lm" }, h("span", { text: plural(n, "item") }), lows ? h("span", { class: "chip t-hy", text: `${lows} low` }) : null));
+}
+function lockerCard(k) {
+  const key = "locker:" + k.id;
+  return h("div", { class: "loc gym" },
+    h("button", { class: "lhit", type: "button", "data-key": key + ":edit", "aria-label": `${k.name}, gym locker. Edit`, onclick: () => openLocker("locker", k.id) }),
+    h("span", { class: "av a5" }, svg("locker")),
+    h("button", { class: "icon-btn ldel", type: "button", "data-key": key + ":del", "aria-label": `Delete ${k.name}`, onclick: () => removeLocker(k.id) }, svg("ui_delete")),
+    h("span", { class: "ln", text: k.name }),
+    pinPill(key, k.pin, k.name, null),
+    h("span", { class: "lm", text: since(k.created) }));
+}
+/* The PIN pill: dots and an eye; tapped, the digits for 15 s with a bar running down */
+function pinPill(key, pin, full, onAdd) {
+  if (!pin) return onAdd
+    ? h("button", { class: "lpin add", type: "button", "data-key": key + ":add", "aria-label": `Add a PIN for ${full}`, onclick: onAdd }, svg("ui_plus"), h("span", { class: "pin", text: "Add PIN" }))
+    : h("span", { class: "lpin none" }, h("span", { class: "pin", text: "No PIN" }));
+  const on = shown === key;
+  return h("button", { class: "lpin" + (on ? " on" : ""), type: "button", "data-key": key, "aria-pressed": String(on),
+    "aria-label": on ? `PIN for ${full}: ${pin.split("").join(" ")}. Hide it` : `Show the PIN for ${full}`, onclick: () => reveal(key) },
+    h("span", { class: "pin" + (on ? (pin.length > 5 ? " long" : "") : " dots"), text: on ? pin : "••••" }),
+    svg(on ? "ui_eyeoff" : "ui_eye"),
+    on ? h("i", { class: "drain", style: `animation-delay:-${Date.now() - shownAt}ms` }) : null);
+}
+function since(ms) {
+  const d = new Date(ms);
+  if (!ms || isNaN(d)) return "Gym locker";
+  const now = new Date(), y = new Date(now);
+  y.setDate(now.getDate() - 1);
+  if (d.toDateString() === now.toDateString()) return "Since " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === y.toDateString()) return "Since yesterday";
+  return "Since " + d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+function selectLoc(id) {
+  if (cur === id) return;
+  cur = id;
+  store.set("kit-loc", id);
+  render();
+}
+function renderList() {
+  const loc = S.locations.find(l => l.id === cur), lug = isLugPlace(loc);
+  const its = S.items.filter(i => i.loc === cur).sort(lug ? packOrder : order);
+  $("#listTitle").textContent = loc.name;
+  $("#placeEdit").setAttribute("aria-label", !FIXED.has(loc.id) ? `Edit or delete ${loc.name}`
+    : loc.icon === "locker" ? `Rename ${loc.name} or change its PIN` : `Rename ${loc.name}`);
+  $("#listAside").textContent = !its.length ? "" : lug ? `${its.filter(i => i.qty > 0).length} of ${its.length} packed`
+    : touch ? "Swipe left to delete" : plural(its.length, "item");
+  $("#list").replaceChildren(...its.map(it => row(it, false)));
+  $("#list").hidden = !its.length;
+  $("#empty").hidden = !!its.length;
+  if (!its.length && lug) {
+    const ps = basicsFor(loc);
+    $("#emptyText").textContent = `Nothing in the ${placeName(cur)} yet. The basics for it:`;
+    $("#quick").replaceChildren(h("p", { class: "basics", text: listOf(ps.map(p => p.name)) + "." }),
+      h("button", { class: "tonal", type: "button", onclick: () => addMany(ps, cur) }, svg("ui_plus"), `Add all ${ps.length}`),
+      h("button", { class: "text", type: "button", onclick: openAdd }, "Pick myself"));
+  } else if (!its.length) {
+    $("#emptyText").textContent = `Nothing in the ${placeName(cur)} yet. Tap to add:`;
+    $("#quick").replaceChildren(...QUICK[kindOf(cur)].map(byName).map(p =>
+      h("button", { class: "qchip", type: "button", onclick: () => addPreset(p, cur) }, svg(p.icon), p.name)),
+      h("button", { class: "qchip", type: "button", onclick: openAdd }, svg("ui_plus"), "More"));
+  }
+}
+function renderResults() {
+  const ix = new Map(ordered().map((l, i) => [l.id, i]));
+  const hits = S.items.filter(it => norm(it.name + " " + (it.note || "")).includes(query) || norm(groupOf(it.icon)).includes(query))
+    .sort((a, b) => ix.get(a.loc) - ix.get(b.loc) || order(a, b));
+  $("#resTitle").textContent = hits.length ? `Found ${plural(hits.length, "item")}` : "Results";
+  $("#resAside").textContent = "";
+  $("#reslist").replaceChildren(...hits.map(it => row(it, true)));
+  $("#reslist").hidden = !hits.length;
+  $("#resEmpty").hidden = !!hits.length;
+}
+function renderFoot() {
+  const r = S.remind, f = $("#foot");
+  const kids = [h("span", { text: r.ready
+    ? `At ${r.at}, anything low with the bell on goes to ntfy topic “${r.topic}”.`
+    : "Reminders are off: no ntfy token in ~/docker/kit/.env" })];
+  const last = r.last;
+  if (last && last.at) {
+    const when = fmtWhen(new Date(last.at));
+    const text = !last.ok ? `Last try ${when} failed: ${last.error || "unknown error"}`
+      : last.how === "manual" ? (last.sent ? `Sent by hand ${when}: ${plural(last.sent, "item")}` : `Test sent ${when}`)
+      : last.sent ? `Last reminder ${when}: ${plural(last.sent, "item")}` : `Checked ${when}, nothing was low`;
+    kids.push(h("span", { class: last.ok ? null : "bad", text }));
+  }
+  kids.push(h("button", { class: "tonal", type: "button", disabled: !r.ready || !online, onclick: sendNow }, svg("ui_send"), "Send reminder now"));
+  f.replaceChildren(...kids);
+}
+function fmtWhen(d) {
+  if (isNaN(d)) return "";
+  const now = new Date(), y = new Date(now);
+  y.setDate(now.getDate() - 1);
+  const hm = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === now.toDateString()) return `today ${hm}`;
+  if (d.toDateString() === y.toDateString()) return `yesterday ${hm}`;
+  return `${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })} ${hm}`;
+}
+async function sendNow(e) {
+  e.currentTarget.disabled = true;
+  await flush();  // the reminder should see the latest taps
+  try {
+    const j = await api("POST", "remind", {});
+    base.remind.last = S.remind.last = j.last;
+    saveLocal();
+    snack(j.sent ? `Sent ${plural(j.sent, "item")} to ntfy` : "Test sent to ntfy, nothing is low");
+  } catch (err) {
+    snack(err.net ? "Can't reach Kit right now" : err.status === 429 ? "Just sent one, try again in a few seconds" : `Couldn't send: ${err.message}`);
+    if (err.net) goOffline(); else refresh();
+  }
+  renderFoot();
+}
+
+/* One item row: tap the name to edit, - and + to count, swipe left to delete */
+function row(it, showLoc) {
+  const li = h("li", { class: "row item", "data-id": it.id });
+  const av = h("span", { class: "av" });
+  const t1 = h("span", { class: "t1" });
+  const t2 = h("span", { class: "t2" });
+  const open = h("button", { class: "open", type: "button", onclick: () => openEdit(it.id) }, av, h("span", { class: "tx" }, t1, t2));
+  const minus = h("button", { class: "sb", type: "button", onclick: () => bump(it.id, -1) }, svg("ui_minus"));
+  const plus = h("button", { class: "sb", type: "button", onclick: () => bump(it.id, 1) }, svg("ui_plus"));
+  const val = h("span", { class: "sv", "aria-live": "polite" });
+  const fg = h("div", { class: "rowin" }, open, h("div", { class: "step" }, minus, val, plus));
+  li.append(h("div", { class: "swipebg", "aria-hidden": "true" }, svg("ui_delete"), h("span", { text: "Delete" })), fg);
+  li._fill = x => {
+    av.className = `av a${tone(x.icon)}`;
+    av.replaceChildren(svg(x.icon));
+    t1.textContent = x.name;
+    const where = showLoc ? (S.locations.find(l => l.id === x.loc) || {}).short : "";
+    const lug = isLugId(x.loc), bell = x.remind && !lug;
+    t2.className = "t2" + (lug ? (x.qty ? " st-ok" : "") : x.qty === 0 ? " st-out" : isLow(x) ? " st-low" : "");
+    t2.replaceChildren(...[lug && x.qty ? svg("ui_check") : bell ? svg("ui_bell") : null, h("span", { text: (where ? where + " · " : "") + statusText(x) }),
+      x.note ? h("span", { class: "nt", text: "· " + x.note }) : null].filter(Boolean));
+    open.setAttribute("aria-label", `${x.name}${x.note ? " (" + x.note + ")" : ""}, ${statusText(x)}${bell ? ", reminder on" : ""}. Edit`);
+    val.replaceChildren(x.kind === "level" ? gauge(x) : String(x.qty));
+    minus.disabled = x.qty <= 0;
+    plus.disabled = x.qty >= topOf(x);
+    minus.setAttribute("aria-label", `One less ${x.name}`);
+    plus.setAttribute("aria-label", `One more ${x.name}`);
+  };
+  li._fill(it);
+  swipe(li, fg, it.id);
+  return li;
+}
+function gauge(it) {
+  const g = h("span", { class: "gauge" + (isLow(it) ? " low" : ""), role: "img", "aria-label": LEVEL[it.qty] });
+  for (let i = 1; i <= 4; i++) g.append(h("i", { class: i <= it.qty ? "on" : null }));
+  return g;
+}
+function refreshItem(it) {
+  document.querySelectorAll(`li.item[data-id="${it.id}"]`).forEach(li => li._fill(it));
+  if (editId === it.id) fillEdit();
+  renderSummary();
+}
+function swipe(li, fg, id) {
+  let x0 = 0, y0 = 0, dx = 0, pid = null, phase = 0;  // 0 idle, 1 deciding, 2 swiping
+  const limit = () => Math.min(140, li.offsetWidth * 0.38);
+  fg.addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.target.closest(".step")) return;
+    x0 = e.clientX; y0 = e.clientY; dx = 0; pid = e.pointerId; phase = 1;
+  });
+  fg.addEventListener("pointermove", e => {
+    if (!phase || e.pointerId !== pid) return;
+    const mx = e.clientX - x0, my = e.clientY - y0;
+    if (phase === 1) {
+      if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+      if (Math.abs(my) >= Math.abs(mx) || mx > 0) { phase = 0; return; }
+      phase = 2;
+      swiping = true;
+      try { fg.setPointerCapture(pid); } catch (err) {}
+      li.classList.add("swiping");
+    }
+    dx = Math.min(0, mx);
+    fg.style.transform = `translateX(${dx}px)`;
+    const armed = -dx > limit();
+    if (armed !== li.classList.contains("armed")) { li.classList.toggle("armed", armed); if (armed) buzz(); }
+  });
+  const end = e => {
+    if (e.pointerId !== pid) return;
+    const was = phase;
+    phase = 0;
+    if (was !== 2) return;
+    swiping = false;
+    li.classList.remove("swiping");
+    li.dataset.noclick = "1";
+    setTimeout(() => delete li.dataset.noclick, 350);
+    if (e.type === "pointerup" && -dx > limit()) {
+      fg.style.transform = "translateX(-105%)";
+      li.style.height = li.offsetHeight + "px";
+      void li.offsetHeight;
+      li.classList.add("gone");
+      li.style.height = "0px";
+      setTimeout(() => remove(id), 230);
+    } else {
+      fg.style.transform = "";
+      li.classList.remove("armed");
+    }
+  };
+  fg.addEventListener("pointerup", end);
+  fg.addEventListener("pointercancel", end);
+  li.addEventListener("click", e => { if (li.dataset.noclick) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+function jump(id) {
+  const it = local(id);
+  if (!it) return;
+  if (query) { $("#q").value = ""; query = ""; $("#qx").hidden = true; }
+  cur = it.loc;
+  store.set("kit-loc", cur);
+  render();
+  flash(id);
+}
+function flash(id) {
+  const li = document.querySelector(`#list li[data-id="${id}"]`);
+  if (!li) return;
+  li.scrollIntoView({ behavior: "smooth", block: "center" });
+  li.classList.remove("flash");
+  void li.offsetWidth;
+  li.classList.add("flash");
+}
+
+/* ---------- sheets ---------- */
+let openEl = null, lastFocus = null;
+const scrim = $("#scrim");
+function openSheet(el) {
+  if (openEl === el) return;
+  if (openEl) closeSheet(true, true);
+  hideSnack();
+  openEl = el;
+  lastFocus = document.activeElement;
+  el.hidden = false;
+  scrim.hidden = false;
+  document.body.classList.add("modal");
+  requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add("show"); scrim.classList.add("show"); }));
+  el.scrollTop = 0;
+  if (!(history.state && history.state.sheet)) history.pushState({ sheet: true }, "");
+  setTimeout(() => { if (openEl === el && !el.contains(document.activeElement)) el.focus({ preventScroll: true }); }, 60);
+}
+function closeSheet(fromPop, switching) {
+  const el = openEl;
+  if (!el) return;
+  if (el.id === "editSheet") { commitName(); commitNote(); editId = null; $("#eIcons").hidden = true; }
+  if (el.id === "lockSheet") { commitLock(); disarm(); lockT = lockId = null; maskPin(true); $("#lPin").value = $("#lName").value = ""; }
+  openEl = null;
+  el.classList.remove("show");
+  if (!switching) {
+    scrim.classList.remove("show");
+    document.body.classList.remove("modal");
+    if (fromPop !== true && history.state && history.state.sheet) history.back();
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+  }
+  setTimeout(() => {
+    if (!el.classList.contains("show")) el.hidden = true;
+    if (!openEl) scrim.hidden = true;
+  }, 320);
+}
+window.addEventListener("popstate", () => { if (openEl) closeSheet(true); });
+scrim.addEventListener("click", () => closeSheet());
+document.addEventListener("keydown", e => { if (e.key === "Escape" && openEl) closeSheet(); });
+document.querySelectorAll("[data-close]").forEach(b => {
+  if (!b.textContent.trim()) b.append(svg("ui_close"));
+  b.addEventListener("click", () => closeSheet());
+});
+
+/* Add sheet */
+function openAdd() {
+  addLoc = cur;
+  $("#addName").value = "";
+  renderAddLocs();
+  renderPresets();
+  openSheet($("#addSheet"));
+  if (!touch) setTimeout(() => $("#addName").focus(), 80);
+}
+const segCols = n => n === 4 ? " c4" : n === 2 ? " c2" : "";
+/* Places to add to: the ones in the same section as where you are (Places, or Luggage) */
+function renderAddLocs() {
+  const lug = isLugId(addLoc), ls = S.locations.filter(l => isLugPlace(l) === lug), seg = $("#addLocs");
+  seg.className = "seg full" + segCols(ls.length);
+  seg.replaceChildren(...ls.map(l =>
+    h("button", { type: "button", "aria-pressed": String(l.id === addLoc), onclick: () => { addLoc = l.id; renderAddLocs(); renderPresets(); } }, l.short || l.name)));
+}
+function renderPresets() {
+  const raw = $("#addName").value.trim();
+  const term = norm(raw);
+  const have = new Set(S.items.filter(i => i.loc === addLoc).map(i => norm(i.name)));
+  const match = p => !term || norm(p.name).split(" ").concat(p.kw.split(" ")).some(w => w && w.startsWith(term)) || norm(p.name).includes(term);
+  const guess = presetFor(raw);
+  $("#guessIcon").replaceChildren(svg(raw ? (guess ? guess.icon : "package") : "ui_pencil"));
+  $("#addBtn").disabled = !term;
+  const exact = PRESETS.find(p => norm(p.name) === term);
+  const hint = $("#addHint");
+  hint.hidden = !term || !!exact;
+  if (term && !exact) hint.textContent = have.has(term) && !(guess && guess.note) ? `“${raw}” is already there.` : `Add “${raw}” with the button${PRESETS.some(match) ? ", or pick one of these" : ""}.`;
+  const tile = p => {
+    const got = have.has(norm(p.name));
+    const full = got && !p.note;  // items with a note can be added more than once (Documents: passport, payslips...)
+    return h("button", { class: "pre" + (full ? " have" : ""), type: "button", "aria-label": full ? `${p.name}, already there` : `Add ${p.name}`,
+      onclick: () => full ? snack(`${p.name} is already in the ${placeName(addLoc)}`) : addPreset(p, addLoc) },
+      h("span", { class: `av a${tone(p.icon)}` }, svg(p.icon)), h("span", { class: "pl", text: p.name }),
+      got ? h("span", { class: "ok" }, svg("ui_check")) : null);
+  };
+  const grid = ps => h("div", { class: "presets" }, ps.map(tile));
+  const label = (text, act) => h("div", { class: "plabel" }, h("span", { text }), act || null);
+  const kind = kindOf(addLoc), seen = new Set();
+  const take = ps => ps.filter(p => p && !seen.has(p.name) && (seen.add(p.name), true));  // each preset in one group only
+  let groups;
+  if (kind === "travel") {  // the basics for this piece first, with a button for all of them
+    const basics = take(basicsFor(S.locations.find(l => l.id === addLoc)));
+    const missing = basics.filter(p => !have.has(norm(p.name)));
+    const all = missing.length ? h("button", { class: "text", type: "button", onclick: () => addMany(missing, addLoc) }, svg("ui_plus"),
+      missing.length === basics.length ? `Add all ${basics.length}` : `Add the other ${missing.length}`) : null;
+    groups = [["The basics", basics, all], ["More for travelling", take(TRAVEL_ORDER.map(byName).concat(PRESETS.filter(p => p.use.includes("travel"))))]];
+  } else groups = [[kind === "gym" ? "For the gym bag" : "For work", take(PRESETS.filter(p => p.use.includes(kind)))]];
+  groups.push(["Toiletries and everyday", take(PRESETS.filter(p => p.use.includes("any")))], ["Other ideas", take(PRESETS)]);
+  $("#presets").replaceChildren(...(term ? [grid(groups.flatMap(g => g[1]).filter(match))]
+    : groups.filter(g => g[1].length).flatMap(([text, ps, act]) => [label(text, act), grid(ps)])));
+}
+const placeName = id => { const l = S.locations.find(x => x.id === id); return l ? l.name.charAt(0).toLowerCase() + l.name.slice(1) : ""; };
+$("#addName").addEventListener("input", renderPresets);
+$("#addForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const raw = $("#addName").value.trim().replace(/\s+/g, " ");
+  if (!raw) return;
+  const p = presetFor(raw);
+  const noted = p && p.note && norm(p.name) === norm(raw);
+  if (!noted && S.items.some(i => i.loc === addLoc && norm(i.name) === norm(raw))) { snack(`${raw} is already in the ${placeName(addLoc)}`); return; }
+  const f = p ? presetFields(p) : { icon: "package", kind: "count", qty: 1, min: 0, remind: false };
+  f.name = raw.charAt(0).toUpperCase() + raw.slice(1);
+  const it = await add(f, addLoc);
+  if (it) { $("#addName").value = ""; renderPresets(); if (noted) openEdit(it.id, true); }
+});
+
+/* Edit sheet */
+function openEdit(id, toNote) {
+  editId = id;
+  $("#eIcons").hidden = true;
+  $("#eIconBtn").setAttribute("aria-expanded", "false");
+  fillEdit(true);
+  openSheet($("#editSheet"));
+  if (toNote) setTimeout(() => { if (editId === id) $("#eNote").focus({ preventScroll: true }); }, 340);
+}
+function stepper(box, value, onMinus, onPlus, minusOff, plusOff, what) {
+  box.replaceChildren(
+    h("button", { class: "sb", type: "button", disabled: minusOff, "aria-label": `Less ${what}`, onclick: onMinus }, svg("ui_minus")),
+    h("span", { class: "sv" }, value),
+    h("button", { class: "sb", type: "button", disabled: plusOff, "aria-label": `More ${what}`, onclick: onPlus }, svg("ui_plus")));
+}
+function fillEdit(first) {
+  const it = local(editId);
+  if (!it) { closeSheet(); return; }
+  const btn = $("#eIconBtn");
+  btn.className = `av big a${tone(it.icon)}`;
+  btn.replaceChildren(svg(it.icon));
+  if (first || document.activeElement !== $("#eName")) $("#eName").value = it.name;
+  if (first || document.activeElement !== $("#eNote")) $("#eNote").value = it.note || "";
+  $("#eNote").placeholder = (PRESETS.find(p => p.icon === it.icon && p.note) ? "Which ones? e.g. passport copy, P60" : "Add a note");
+  const lvl = it.kind === "level", lug = isLugId(it.loc);
+  stepper($("#eQty"), lvl ? gauge(it) : String(it.qty), () => bump(it.id, -1), () => bump(it.id, 1), it.qty <= 0, it.qty >= topOf(it), "quantity");
+  $("#eQtyHint").textContent = statusText(it);
+  $("#eQtyHint").className = lug ? (it.qty ? "st-ok" : "") : it.qty === 0 ? "st-out" : isLow(it) ? "st-low" : "";
+  $("#eKind").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.kind === it.kind)));
+  $("#eKindHint").textContent = lvl ? "How full the one you have is" : lug ? "How many are packed" : "How many you have";
+  $("#eMinRow").hidden = $("#eRemindRow").hidden = lug;  // packing lists never run low
+  stepper($("#eMin"), lvl ? LEVEL_MIN[it.min] : String(it.min), () => change(it.id, { min: it.min - 1 }, 0, 400), () => change(it.id, { min: it.min + 1 }, 0, 400), it.min <= 0, it.min >= topOf(it) - 1, "low mark");
+  $("#eMinHint").textContent = lvl ? (it.min ? `Low at ${LEVEL_MIN[it.min]} or less` : "Low only when empty")
+    : (it.min ? `Low with ${it.min} or fewer left` : "Low only when none left");
+  $("#eRemind").checked = !!it.remind;
+  $("#eRemindHint").textContent = `ntfy at ${S.remind.at} while it's low`;
+  const seg = ls => h("div", { class: "seg full" + segCols(ls.length) }, ls.map(l => h("button", { type: "button", "aria-pressed": String(l.id === it.loc),
+    onclick: () => { if (l.id !== it.loc) { change(it.id, { loc: l.id }); snack(`Moved to the ${placeName(l.id)}`); } } }, l.short || l.name)));
+  const lugs = S.locations.filter(isLugPlace);
+  $("#eLoc").replaceChildren(seg(S.locations.filter(l => !isLugPlace(l))), ...(lugs.length ? [seg(lugs)] : []));
+  if (!$("#eIcons").hidden) fillIcons(it);
+}
+function fillIcons(it) {
+  $("#eIcons").replaceChildren(...Object.keys(ICAT).map(k => h("button", { type: "button", "aria-pressed": String(k === it.icon), "aria-label": k.replace(/-/g, " "),
+    onclick: () => { change(it.id, { icon: k }); $("#eIcons").hidden = true; $("#eIconBtn").setAttribute("aria-expanded", "false"); } }, svg(k))));
+}
+$("#eIconBtn").addEventListener("click", () => {
+  const box = $("#eIcons");
+  box.hidden = !box.hidden;
+  $("#eIconBtn").setAttribute("aria-expanded", String(!box.hidden));
+  if (!box.hidden) fillIcons(local(editId));
+});
+function commitName() {
+  const it = editId && local(editId);
+  if (!it) return;
+  const v = $("#eName").value.trim().replace(/\s+/g, " ");
+  if (v && v !== it.name) change(it.id, { name: v });
+  else $("#eName").value = it.name;
+}
+$("#eName").addEventListener("change", commitName);
+$("#eName").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } });
+function commitNote() {
+  const it = editId && local(editId);
+  if (!it) return;
+  const v = $("#eNote").value.trim().replace(/\s+/g, " ").slice(0, 80);
+  if (v !== (it.note || "")) change(it.id, { note: v });
+}
+$("#eNote").addEventListener("change", commitNote);
+$("#eNote").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } });
+$("#eKind").addEventListener("click", e => {
+  const b = e.target.closest("button[data-kind]");
+  const it = local(editId);
+  if (!b || !it || b.dataset.kind === it.kind) return;
+  change(it.id, b.dataset.kind === "level"
+    ? { kind: "level", qty: it.qty > 0 ? 4 : 0, min: 1 }
+    : { kind: "count", qty: it.qty > 0 ? 1 : 0, min: 0 });
+});
+$("#eRemind").addEventListener("change", e => change(editId, { remind: e.currentTarget.checked }));
+$("#eDel").append(svg("ui_delete"), "Delete");
+$("#eDel").addEventListener("click", () => { const id = editId; closeSheet(); remove(id); });
+
+/* ---------- lockers and PINs ----------
+   Places with the locker icon can carry a PIN. Gym lockers are only a name and a PIN, added when you lock
+   up and deleted (bin on the card) when you leave. A PIN is dots until its pill is tapped; then it shows for
+   15 s, one at a time, and goes back to dots early when Kit goes to the background. A hidden PIN is not in
+   the page at all, only the dots are. */
+const SHOW_MS = 15000;
+let shown = null, shownAt = 0, shownT = 0;
+let lockT = null, lockId = null;  // what the sheet edits: "locker" (gym) or "place"; no id while adding a locker
+const lockOpen = () => openEl === $("#lockSheet");
+const tidy = s => String(s).replace(/\s+/g, " ").trim();
+const cleanPin = v => String(v || "").replace(/\D/g, "").slice(0, 16);
+const shortOf = n => (n.replace(/\s+locker$/i, "").trim() || n).slice(0, 24);  // same rule as kit.py
+const pinMasks = !!(window.CSS && CSS.supports && CSS.supports("-webkit-text-security", "disc"));
+const lockerOf = (t, id) => t === "place" ? S.locations.find(l => l.id === id) : S.lockers.find(k => k.id === id);
+const pinOf = key => { const [t, id] = key.split(":"), k = S && lockerOf(t, id); return k ? k.pin || "" : ""; };
+function reveal(key) {
+  clearTimeout(shownT);
+  if (shown === key) shown = null;
+  else { shown = key; shownAt = Date.now(); shownT = setTimeout(hidePins, SHOW_MS); buzz(); }
+  renderLocs();
+}
+function hidePins() {
+  clearTimeout(shownT);
+  if (shown) { shown = null; if (S) renderLocs(); }
+  maskPin(true);
+}
+
+/* One sheet for lockers and bags: add a gym locker, rename it, change its PIN; rename a place (moved lockers)
+   and change its PIN; add a bag of your own to Places or Luggage, change how it looks or where it goes, unpack
+   it, delete it (with what's in it: a second tap when there's anything, then Undo) */
+let bagNew = { icon: "suitcase", group: "luggage", picked: false };  // the bag being added
+let delArmed = 0;
+function disarm() { clearTimeout(delArmed); delArmed = 0; }
+function openLocker(t, id, toPin) {
+  lockT = t;
+  lockId = id || null;
+  disarm();
+  $("#lName").value = $("#lPin").value = "";
+  maskPin(true);
+  fillLock(true);
+  openSheet($("#lockSheet"));
+  const target = !lockId ? $("#lName") : toPin ? $("#lPin") : null;
+  if (target) setTimeout(() => { if (lockOpen()) target.focus({ preventScroll: true }); }, touch ? 340 : 80);
+}
+function openBag(group) {
+  bagNew = { icon: group === "luggage" ? "suitcase" : "backpack", group, picked: false };
+  openLocker("place", null);
+}
+/* a colour no other place has, while there is one */
+const nextTone = () => {
+  const used = new Set(S.locations.map(l => l.tone)), t = BAG_TONES.find(x => !used.has(x));
+  return t == null ? BAG_TONES[S.locations.length % BAG_TONES.length] : t;
+};
+function fillLock(first) {
+  const adding = !lockId, isPlace = lockT === "place";
+  const k = adding ? null : lockerOf(lockT, lockId);
+  if (!adding && !k) { closeSheet(); return; }
+  const bag = isPlace && (adding || !FIXED.has(k.id));  // one of his bags: not the gym bag or the work lockers
+  const pinOk = isPlace ? !adding && k.icon === "locker" : true;
+  const icon = !isPlace ? "locker" : adding ? bagNew.icon : k.icon;
+  const grp = adding ? bagNew.group : isLugPlace(k) ? "luggage" : "main";
+  const ic = $("#lIcon");
+  ic.className = `av big a${!isPlace ? 5 : adding ? nextTone() : k.tone == null ? 7 : k.tone}`;
+  ic.replaceChildren(svg(icon));
+  $("#lH").textContent = !adding ? k.name : !isPlace ? "Add a locker" : grp === "luggage" ? "Add luggage" : "Add a bag";
+  $("#lName").maxLength = isPlace ? 40 : 32;
+  $("#lName").placeholder = bag ? (grp === "luggage" ? "e.g. Weekend bag" : "e.g. Work backpack")
+    : isPlace ? "e.g. 2nd floor locker" : "e.g. 47, or pool 12";
+  if (!adding && (first || document.activeElement !== $("#lName"))) $("#lName").value = k.name;
+  nameHint();
+  $("#lPinRow").hidden = !pinOk;
+  if (!adding && pinOk && (first || document.activeElement !== $("#lPin"))) $("#lPin").value = k.pin || "";
+  $("#lIconRow").hidden = $("#lGroupRow").hidden = !bag;
+  if (bag) {
+    const picks = $("#lIcons");
+    if (first || !picks.childElementCount) picks.replaceChildren(...BAG_ICONS.map(n => h("button", { type: "button", "data-icon": n,
+      "aria-label": BAG_NAMES[n], title: BAG_NAMES[n], onclick: () => pickBagIcon(n) }, svg(n))));
+    picks.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.icon === icon)));
+    $("#lGroup").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.group === grp)));
+    $("#lGroupHint").textContent = grp === "luggage" ? "A packing list: nothing in it runs low or reminds you"
+      : "With the gym bag and lockers: things in it can run low";
+  }
+  const packed = bag && !adding && grp === "luggage" ? S.items.filter(i => i.loc === k.id && i.qty > 0).length : 0;
+  $("#lPackRow").hidden = !packed;
+  if (packed) $("#lPackHint").textContent = `Puts ${plural(packed, "packed item")} back to not packed. The list stays.`;
+  $("#lOk").textContent = adding ? "Add" : "Done";
+  $("#lOk").disabled = adding && !tidy($("#lName").value);
+  const del = $("#lDel"), n = bag && !adding ? S.items.filter(i => i.loc === k.id).length : 0;
+  del.hidden = adding || (isPlace && !bag && !k.pin);
+  del.classList.toggle("armed", !!delArmed);
+  del.replaceChildren(svg("ui_delete"), !isPlace ? "Delete" : !bag ? "Remove PIN" : delArmed ? `Delete it and ${plural(n, "item")}` : "Delete");
+  const rows = [...document.querySelectorAll("#lForm .erow")], vis = rows.filter(x => !x.hidden);  // round the outer corners
+  rows.forEach(x => { x.classList.toggle("first", x === vis[0]); x.classList.toggle("last", x === vis[vis.length - 1]); });
+}
+function nameHint() {
+  const v = tidy($("#lName").value), k = lockT === "place" && lockId ? lockerOf("place", lockId) : null;
+  $("#lNameHint").textContent = lockT !== "place" ? "Its number, or where it is"
+    : k && FIXED.has(k.id) && k.icon === "locker" ? (v ? `Moved? Change it here. The card says “${shortOf(v)}”` : "Moved? Change it here")
+    : v && shortOf(v) !== v ? `The card says “${shortOf(v)}”` : "What you call it";
+}
+function maskPin(on) {
+  const inp = $("#lPin"), eye = $("#lEye");
+  if (pinMasks) inp.classList.toggle("mask", on);
+  else inp.type = on ? "password" : "text";  // browsers that can't draw dots in a text box
+  eye.setAttribute("aria-pressed", String(!on));
+  eye.setAttribute("aria-label", on ? "Show PIN" : "Hide PIN");
+  eye.replaceChildren(svg(on ? "ui_eye" : "ui_eyeoff"));
+}
+/* Editing saves as you go, like items: on leaving a field, on Enter and when the sheet closes */
+function commitLock() {
+  if (!lockId) return;  // adding: only the Add button saves
+  const t = lockT, id = lockId, k = lockerOf(t, id);
+  if (!k) return;
+  const f = {};
+  const pin = cleanPin($("#lPin").value), old = k.pin || "";
+  if ((t !== "place" || k.icon === "locker") && pin !== old) f.pin = pin;
+  const name = tidy($("#lName").value).slice(0, t === "place" ? 40 : 32);
+  if (name && name !== k.name) { f.name = name; if (t === "place") f.short = shortOf(name); }
+  else if (!name && document.activeElement !== $("#lName")) { $("#lName").value = k.name; nameHint(); }
+  if (!Object.keys(f).length) return;
+  queue({ t, id, kind: "patch", fields: f });
+  if (t === "place" && "name" in f) render(); else renderLocs();
+  if (lockOpen()) fillLock();
+  if ("pin" in f) snack(pin ? "PIN saved" : "PIN removed", "Undo", () => {
+    if (!lockerOf(t, id)) return;
+    queue({ t, id, kind: "patch", fields: { pin: old } });
+    renderLocs();
+    if (lockOpen() && lockId === id) fillLock();
+  });
+}
+function addLocker() {
+  if (lockT === "place") return addBag();
+  const name = tidy($("#lName").value).slice(0, 32);
+  if (!name) { $("#lName").focus(); return; }
+  const k = { id: newId(), name, created: Date.now() };
+  const pin = cleanPin($("#lPin").value);
+  if (pin) k.pin = pin;
+  closeSheet();
+  queue({ t: "locker", id: k.id, kind: "create", item: k });
+  renderLocs();
+  buzz();
+  snack(`Added ${name}`, "Undo", () => removeLocker(k.id, true));
+}
+function removeLocker(id, quiet) {
+  const k = S.lockers.find(x => x.id === id);
+  if (!k) return;
+  if (lockOpen() && lockT === "locker" && lockId === id) { lockId = null; closeSheet(); }
+  queue({ t: "locker", id, kind: "delete" });
+  renderLocs();
+  buzz();
+  if (!quiet) snack(`Deleted ${k.name}`, "Undo", () => {
+    if (S.lockers.some(x => x.id === k.id)) return;
+    queue({ t: "locker", id: k.id, kind: "create", item: Object.assign({}, k) });
+    renderLocs();
+  });
+}
+/* Bags of his own: in Places next to the gym bag, or in Luggage as a packing list */
+function addBag() {
+  const name = tidy($("#lName").value).slice(0, 40);
+  if (!name) { $("#lName").focus(); return; }
+  const l = { id: newId(), name, short: shortOf(name), icon: bagNew.icon, tone: nextTone(), created: Date.now() };
+  if (bagNew.group === "luggage") l.group = "luggage";
+  closeSheet();
+  queue({ t: "place", id: l.id, kind: "create", item: l });
+  cur = l.id;
+  store.set("kit-loc", cur);
+  render();
+  buzz();
+  snack(`Added ${name}`, "Undo", () => removePlace(l.id, true));
+}
+function pickBagIcon(n) {
+  if (!lockId) { bagNew.icon = n; bagNew.picked = true; fillLock(); return; }
+  const l = lockerOf("place", lockId);
+  if (!l || l.icon === n) return;
+  queue({ t: "place", id: l.id, kind: "patch", fields: { icon: n } });
+  render();
+}
+/* A bag goes with everything in it. What the server has in it goes with the bag; things it hasn't got there
+   yet (not sent, or just moved in) are deleted one by one, so nothing is left behind with nowhere to be. */
+function removePlace(id, quiet) {
+  const l = S.locations.find(x => x.id === id);
+  if (!l || FIXED.has(id)) return;
+  const at = S.locations.indexOf(l);
+  const its = S.items.filter(i => i.loc === id).map(i => Object.assign({}, i));
+  for (const it of its) {
+    const b = base.items.find(x => x.id === it.id);
+    if (!b || b.loc !== id) queue({ id: it.id, kind: "delete" });
+  }
+  queue({ t: "place", id, kind: "delete" });
+  if (cur === id) {
+    const next = isLugPlace(l) && S.locations.find(isLugPlace);  // stay in Luggage while there's some
+    cur = (next || firstMain()).id;
+    store.set("kit-loc", cur);
+  }
+  render();
+  buzz();
+  if (!quiet) snack(`Deleted ${l.name}${its.length ? ` and ${plural(its.length, "item")}` : ""}`, "Undo", () => restorePlace(l, at, its));
+}
+function restorePlace(l, at, its) {
+  if (S.locations.some(x => x.id === l.id)) return;
+  queue({ t: "place", id: l.id, kind: "create", item: Object.assign({}, l), at });
+  for (const it of its) if (!local(it.id)) queue({ id: it.id, kind: "create", item: Object.assign({}, it) });
+  cur = l.id;
+  store.set("kit-loc", cur);
+  render();
+}
+/* Back from a trip: everything to not packed, the list stays for next time */
+function unpackAll(id) {
+  const its = S.items.filter(i => i.loc === id && i.qty > 0);
+  if (!its.length) return;
+  const was = its.map(i => [i.id, i.qty]);
+  for (const it of its) queue({ id: it.id, kind: "patch", fields: { qty: 0 }, delta: 0 }, 300);
+  render();
+  buzz();
+  snack(`Unpacked ${plural(its.length, "item")}`, "Undo", () => {
+    for (const [iid, q] of was) if (local(iid)) queue({ id: iid, kind: "patch", fields: { qty: q }, delta: 0 });
+    render();
+  });
+}
+$("#lockAddIcon").replaceWith(svg("ui_plus"));
+$("#lockAdd").addEventListener("click", () => openLocker("locker", null));
+$("#bagAddIcon").replaceWith(svg("ui_plus"));
+$("#bagAdd").addEventListener("click", () => openBag("main"));
+$("#lugAddIcon").replaceWith(svg("ui_plus"));
+$("#lugAdd").addEventListener("click", () => openBag("luggage"));
+$("#lugChev").replaceWith(svg("ui_chevron"));
+$("#lugToggle").addEventListener("click", () => setLug(!lugOpen));
+$("#lGroup").addEventListener("click", e => {
+  const b = e.target.closest("button[data-group]");
+  if (!b || lockT !== "place") return;
+  const g = b.dataset.group;
+  if (!lockId) {  // adding: the default look follows the section until one is picked
+    bagNew.group = g;
+    if (!bagNew.picked) bagNew.icon = g === "luggage" ? "suitcase" : "backpack";
+    fillLock();
+    return;
+  }
+  const l = lockerOf("place", lockId);
+  if (!l || FIXED.has(l.id) || (isLugPlace(l) ? "luggage" : "main") === g) return;
+  queue({ t: "place", id: l.id, kind: "patch", fields: { group: g } });
+  render();
+  snack(`${l.name} is in ${g === "luggage" ? "Luggage" : "Places"} now`);
+});
+$("#lPack").addEventListener("click", () => {
+  const id = lockId;
+  if (!id) return;
+  closeSheet();
+  unpackAll(id);
+});
+$("#placeEdit").append(svg("ui_pencil"));
+$("#placeEdit").addEventListener("click", () => openLocker("place", cur));
+$("#lPinIcon").replaceWith(svg("ui_dialpad"));
+$("#lForm").addEventListener("submit", e => {
+  e.preventDefault();
+  if (lockId) closeSheet(); else addLocker();  // Done saves on the way out
+});
+$("#lName").addEventListener("input", () => { if (!lockId) $("#lOk").disabled = !tidy($("#lName").value); nameHint(); });
+$("#lName").addEventListener("change", commitLock);
+$("#lName").addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  if (lockId) e.currentTarget.blur(); else if (lockT === "place") addLocker(); else $("#lPin").focus();
+});
+$("#lPin").addEventListener("input", e => {
+  const v = e.currentTarget.value, c = cleanPin(v);
+  if (c !== v) e.currentTarget.value = c;
+});
+$("#lPin").addEventListener("change", commitLock);
+$("#lEye").addEventListener("mousedown", e => e.preventDefault());  // keep the keyboard up
+$("#lEye").addEventListener("click", () => maskPin($("#lEye").getAttribute("aria-pressed") === "true"));
+$("#lDel").addEventListener("click", () => {
+  const id = lockId;
+  if (!id) return;
+  if (lockT === "locker") { lockId = null; closeSheet(); removeLocker(id); return; }
+  if (FIXED.has(id)) { $("#lPin").value = ""; closeSheet(); return; }  // closing saves the empty PIN, with an undo
+  if (!delArmed && S.items.some(i => i.loc === id)) {  // things in it: say how many, go on the second tap
+    delArmed = setTimeout(() => { delArmed = 0; if (lockOpen()) fillLock(); }, 4000);
+    fillLock();
+    return;
+  }
+  disarm();
+  lockId = null;
+  closeSheet();
+  removePlace(id);
+});
+
+/* ---------- search, snackbar, day/night, boot ---------- */
+$("#searchIcon").replaceWith(svg("ui_search"));
+$("#qx").append(svg("ui_close"));
+$("#q").addEventListener("input", e => { query = norm(e.currentTarget.value); $("#qx").hidden = !e.currentTarget.value; render(); });
+$("#qx").addEventListener("click", () => { $("#q").value = ""; query = ""; $("#qx").hidden = true; render(); $("#q").focus(); });
+$("#fabIcon").replaceWith(svg("ui_plus"));
+$("#fab").addEventListener("click", openAdd);
+$("#addBtnIcon").replaceWith(svg("ui_plus"));
+$("#appIcon").append(svg("bag"));
+
+const snackEl = $("#snack");
+let snackT = 0;
+function snack(msg, action, fn) {
+  snackEl.replaceChildren(h("span", { text: msg }));
+  if (action) snackEl.append(h("button", { type: "button", onclick: () => { hideSnack(); fn(); } }, action));
+  snackEl.classList.add("show");
+  document.body.classList.add("snacking");
+  clearTimeout(snackT);
+  snackT = setTimeout(hideSnack, action ? 5000 : 3000);
+}
+function hideSnack() { snackEl.classList.remove("show"); document.body.classList.remove("snacking"); }
+
+const dn = document.querySelectorAll("#daynight button");
+const night = () => root.classList.contains("dark");
+function syncDN() {
+  dn[0].setAttribute("aria-pressed", String(!night()));
+  dn[1].setAttribute("aria-pressed", String(night()));
+  $('meta[name="theme-color"]').setAttribute("content", getComputedStyle(root).getPropertyValue("--bg").trim());
+}
+function setNight(n) { root.classList.toggle("dark", n); store.set("naspi-theme", n ? "dark" : "light"); syncDN(); }
+dn[0].addEventListener("click", () => setNight(false));
+dn[1].addEventListener("click", () => setNight(true));
+syncDN();
+
+/* The Add button slides away while scrolling down so it never sits on a + button, back on scroll up */
+let lastY = scrollY;
+addEventListener("scroll", () => {
+  const y = scrollY;
+  if (Math.abs(y - lastY) < 8) return;
+  $("#fab").classList.toggle("away", y > lastY && y > 60);
+  lastY = y;
+}, { passive: true });
+
+/* Offline: the service worker keeps the page on the phone, localStorage keeps the data and the outbox */
+let hadWorker = false;
+function checkUpdate() {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+}
+function reloadWhenIdle() { if (openEl || swiping) setTimeout(reloadWhenIdle, 1500); else location.reload(); }
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  hadWorker = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadWorker) { hadWorker = true; return; }  // first install: this page is already current
+    reloadWhenIdle();  // a newer Kit was installed: switch to it (unsent changes are saved, they carry over)
+  });
+}
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { hidePins(); if (outbox.length) flush(); }
+  else { kick(); checkUpdate(); }
+});
+window.addEventListener("pagehide", () => { hidePins(); if (outbox.length) flush(); });
+window.addEventListener("online", () => { retryMs = 4000; kick(); });
+window.addEventListener("offline", () => setOnline(false));
+setInterval(() => { if (!document.hidden && !openEl && !swiping) kick(); }, 30000);
+
+$("#syncIcon").replaceWith(svg("ui_offline"));
+loadLocal();
+if (base) { rebuild(); render(); firstPaint(); }
+if (outbox.length) offlineQueued = true;
+kick();
+</script>
+</body>
+</html>

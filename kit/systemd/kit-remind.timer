@@ -1,0 +1,10 @@
+[Unit]
+Description=Kit reminder, daily at 20:00 London time
+
+[Timer]
+OnCalendar=*-*-* 20:00:00 Europe/London
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target
