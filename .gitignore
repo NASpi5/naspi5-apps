@@ -3,3 +3,5 @@ data/
 *.db
 *.sqlite
 __pycache__/
+kit/android/build/
+kit/android/out/
