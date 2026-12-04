@@ -15,4 +15,4 @@ Bike Relay is coming later.
 Nothing personal is in this repository: `.env` files, databases and the lists you keep (friends, quotes,
 what's in your bag) stay on your server. Copy each `.env.example` to `.env` and fill it in.
 
-Licence: see [`LICENSE`](LICENSE). Bundled third-party files keep their own licence (noted in each app's README).
+Licence: MIT, see [`LICENSE`](LICENSE). Bundled third-party files keep their own licence (noted in each app's README).
