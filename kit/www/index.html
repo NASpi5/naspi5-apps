@@ -382,208 +382,175 @@ body.modal .snack.show{transform:translate(-50%,0)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-/* ===== Locker-room skin (2026-12-07): ink on concrete, one signal yellow, condensed stencil type,
-   ruled inventory list, locker-door cards. Layout and behaviour above are untouched.
-   --bg stays #edf1f9 / #121316 because the Android app paints its status bar with those. ===== */
+/* ===== Quiet skin (2026-12-07): ink on paper, one accent for "low", nothing decorative.
+   Compact: no empty boxes, no repeated facts. --bg stays #edf1f9 / #121316 for the Android status bar. ===== */
 :root{
-  --c:#fbfcfe;--c-high:#e6eaf2;--c-highest:#d3d9e4;
-  --on:#0e0f12;--on-var:#5a5f6b;--line:#0e0f12;--rule:#d5dae4;
-  --primary:#0e0f12;--on-primary:#fff;--primary-c:#0e0f12;--on-primary-c:#fff;
-  --sig:#ffd60a;--on-sig:#0e0f12;--hot:#e5382d;
-  --ig:#0e0f12;--hy:#b45309;--lo:#d42a1f;--ok:#15803d;
-  --hy-c:#ffd60a;--on-hy-c:#0e0f12;--lo-c:#e5382d;--on-lo-c:#fff;
-  --tint-c:transparent;--tint-on:#0e0f12;
-  --fab-shadow:none;
-  --cond:"wdth" 62;
+  --c:#fff;--c-high:#f2f4f8;--c-highest:#e4e8f0;
+  --on:#17181c;--on-var:#6b7080;--rule:#e4e8f0;
+  --primary:#17181c;--on-primary:#fff;--primary-c:#17181c;--on-primary-c:#fff;
+  --acc:#c2410c;--ig:#17181c;--hy:#c2410c;--lo:#b91c1c;--ok:#15803d;
+  --hy-c:#fff;--on-hy-c:#17181c;--lo-c:#fff;--on-lo-c:#b91c1c;
+  --tint-c:transparent;--tint-on:#17181c;
+  --fab-shadow:0 4px 14px rgba(23,24,28,.18);
 }
 html.dark{
-  --c:#1a1b1f;--c-high:#24262b;--c-highest:#33353b;
-  --on:#ececee;--on-var:#9a9ea8;--line:#ececee;--rule:#2c2e34;
-  --primary:#ffd60a;--on-primary:#0e0f12;--primary-c:#ffd60a;--on-primary-c:#0e0f12;
-  --ig:#ffd60a;--hy:#ffc53d;--lo:#ff6b5e;--ok:#4ade80;
-  --hy-c:#ffd60a;--on-hy-c:#0e0f12;--lo-c:#e5382d;--on-lo-c:#fff;
-  --tint-c:transparent;--tint-on:#ececee;
+  --c:#1b1c20;--c-high:#24252a;--c-highest:#303237;
+  --on:#ececef;--on-var:#8d919b;--rule:#2a2c31;
+  --primary:#ececef;--on-primary:#121316;--primary-c:#ececef;--on-primary-c:#121316;
+  --acc:#fb923c;--ig:#ececef;--hy:#fb923c;--lo:#f87171;--ok:#4ade80;
+  --hy-c:#1b1c20;--on-hy-c:#ececef;--lo-c:#1b1c20;--on-lo-c:#f87171;
+  --tint-c:transparent;--tint-on:#ececef;
+  --fab-shadow:0 4px 14px rgba(0,0,0,.5);
 }
+body{font-size:15px}
+main{padding-top:24px}
 
-/* Header: a stencilled title over a heavy rule, nothing else */
-header{align-items:flex-end;gap:12px;margin-bottom:18px;padding-bottom:12px;border-bottom:3px solid var(--line)}
+/* Header: name and one line of status */
+header{align-items:center;margin-bottom:16px}
 .app{display:none}
-h1{font-size:3rem;font-weight:900;line-height:.9;letter-spacing:.01em;text-transform:uppercase;font-variation-settings:"wdth" 40}
-.sub{margin-top:6px;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--on-var)}
-#daynight{gap:0;padding:0;border:1.5px solid var(--line);border-radius:8px;background:transparent;overflow:hidden}
-#daynight button{height:34px;padding:0 10px;border-radius:0;color:var(--on-var)}
-#daynight button[aria-pressed="true"]{background:var(--line);color:var(--bg)}
+h1{font-size:1.6rem;font-weight:650;letter-spacing:-.015em}
+.sub{margin-top:1px;font-size:.85rem}
+#daynight{padding:0;gap:0;background:transparent}
 #daynight .lbl{display:none}
+#daynight button{width:36px;height:36px;padding:0;justify-content:center;color:var(--on-var)}
+#daynight button[aria-pressed="true"]{display:none}
 
-/* Search: a plain ruled box */
-.field{height:48px;border-radius:10px;background:var(--c);box-shadow:inset 0 0 0 1.5px var(--rule)}
-.field:focus-within{box-shadow:inset 0 0 0 2px var(--line)}
-.sheet .field,.erow .field{box-shadow:inset 0 0 0 1.5px var(--rule)}
+/* Search */
+.field{height:44px;border-radius:12px;background:var(--c)}
+.field:focus-within{box-shadow:inset 0 0 0 1.5px var(--on)}
+.sheet .field,.erow .field{background:var(--c-high)}
 
-/* Section labels: small stencil caps with a rule running out to the actions */
-.sec{align-items:center;margin:26px 2px 10px;padding-bottom:6px;border-bottom:1.5px solid var(--rule)}
-.sec h2{font-size:.82rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-variation-settings:var(--cond)}
-.foldh button{text-transform:inherit;letter-spacing:inherit;font-variation-settings:inherit}
-.aside{font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-.text{height:34px;padding:0 8px;border-radius:6px;font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--on)}
-html.dark .text{color:var(--on)}
+/* Section labels: small, quiet, no rules */
+.sec{margin:22px 4px 8px}
+.sec h2{font-size:.8rem;font-weight:600;color:var(--on-var)}
+.sec .foldh button{color:var(--on-var)}
+.aside{font-size:.8rem}
+#lowAside{display:none}
+.text{height:32px;padding:0 8px;font-size:.8rem;font-weight:600;color:var(--on-var)}
+html.dark .text{color:var(--on-var)}
 .text svg{width:16px;height:16px}
 
-/* Running low: hazard tape down the side, yellow tags */
-#lowwrap .lowlist{position:relative;overflow:hidden;padding:20px 10px 10px;border-radius:10px;background:var(--c);box-shadow:inset 0 0 0 1.5px var(--rule)}
-#lowwrap .lowlist::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:repeating-linear-gradient(-45deg,var(--sig) 0 7px,#0e0f12 7px 14px)}
-.lowchip{height:38px;padding:0 12px 0 4px;border-radius:6px;background:var(--sig);color:var(--on-sig);font-weight:800}
-.lowchip.out{background:var(--hot);color:#fff}
-.lowchip .ic{width:30px;height:30px;border-radius:4px;background:transparent}
-.lowchip small{font-weight:600}
-.chip{height:20px;border-radius:4px;font-size:.66rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
-.t-hy{background:var(--sig);color:var(--on-sig)}
-.t-lo{background:var(--hot);color:#fff}
+/* Running low: plain list of names, the accent says it all */
+.lowlist{gap:6px}
+.lowchip{height:34px;padding:0 12px 0 10px;gap:8px;border-radius:10px;background:var(--c);color:var(--on);font-weight:500}
+.lowchip.out{background:var(--c);color:var(--on)}
+.lowchip .ic{width:auto;height:auto;background:none;color:var(--acc)}
+.lowchip.out .ic{color:var(--lo)}
+.lowchip .ic svg{width:16px;height:16px}
+.lowchip small{color:var(--on-var);opacity:1}
+.lowchip .bl{display:none}
+.chip{height:auto;padding:0;background:none!important;font-size:.75rem;font-weight:600}
+.t-hy{color:var(--acc)}
+.t-lo{color:var(--lo)}
 
-/* Places: locker doors. Vent slots top right, number in stencil, PIN on a stamped plate. */
-.locs,.lugs{gap:10px}
-.loc{border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 1.5px var(--rule)}
-#locs .loc{min-height:150px;padding:14px 10px 12px 12px}
-.loc.sel{background:var(--line);color:var(--bg);box-shadow:none}
-.loc.sel::before{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;border-radius:0 0 8px 8px;background:var(--sig);z-index:1}
-html.dark .loc.sel::before{background:#0e0f12}
-html.dark .loc.sel{background:var(--sig);color:#0e0f12}
-.av{border-radius:8px;background:transparent!important;color:inherit!important}
-.loc .av,.lug .av{width:auto;height:auto;justify-content:start}
-.loc .av svg{width:24px;height:24px}
-.ln{font-size:1.25rem;font-weight:900;line-height:1;letter-spacing:.01em;text-transform:uppercase;font-variation-settings:"wdth" 50}
-.lm{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-.lpin{height:30px;border-radius:4px;background:var(--c-high);box-shadow:inset 0 0 0 1px var(--rule)}
-.loc.sel .lpin{background:color-mix(in srgb,currentColor 14%,transparent);box-shadow:none}
-.lpin.on{background:var(--sig);color:#0e0f12;box-shadow:none}
-.loc.sel .lpin.on{background:var(--sig);color:#0e0f12}
-html.dark .loc.sel .lpin.on{background:#0e0f12;color:var(--sig)}
-.pin{font-family:ui-monospace,"Roboto Mono",monospace;font-weight:700}
-.lpin.add{color:inherit}
-.loc.sel .chip.t-hy{background:var(--sig);color:#0e0f12}
-html.dark .loc.sel .chip.t-hy{background:#0e0f12;color:var(--sig)}
+/* Places: compact cards, name / count / PIN, nothing else */
+.locs{gap:8px}
+.loc{gap:6px;padding:12px;border-radius:14px;background:var(--c);box-shadow:inset 0 0 0 1.5px transparent}
+.loc.sel{background:var(--c);color:var(--on);box-shadow:inset 0 0 0 1.5px var(--on)}
+#locs .av{display:none}
+.ln{font-size:.95rem;font-weight:600}
+#locs .ln{-webkit-line-clamp:1}
+.lm{min-height:0;margin-top:0;font-size:.8rem}
+.loc.sel .lm{color:var(--on-var)}
+.lnum{font-weight:600;color:inherit}
+.lpin{height:30px;border-radius:8px;background:var(--c-high)}
+.lpin.on{background:var(--on);color:var(--c)}
+.lpin.add{color:var(--on-var)}
+.pin{font-size:.95rem}
+.loc>.ldel{top:4px;right:2px;width:32px;height:32px}
+.drain{bottom:2px}
 
-/* Luggage: tag cards with a flat fill bar */
-.loc.lug{padding:12px}
-.lug .ln{font-size:1.02rem}
-.lug .bar{height:6px;border-radius:0;background:var(--c-highest)}
-.lug .bar i{border-radius:0;background:var(--line)}
+/* Luggage: one list, thin bar on the right */
+.lugs{grid-template-columns:1fr!important;gap:0;border-radius:14px;background:var(--c);overflow:hidden}
+.loc.lug{grid-template-columns:auto minmax(0,1fr) 64px;align-items:center;gap:12px;padding:11px 14px;border-radius:0;background:transparent;box-shadow:none}
+.loc.lug+.loc.lug{box-shadow:inset 0 1px 0 var(--rule)}
+.loc.lug.sel{background:var(--c-high);box-shadow:none}
+.loc.lug.sel+.loc.lug{box-shadow:none}
+.lug .av{width:auto;height:auto;background:none!important;color:var(--on-var)!important}
+.lug .av svg{width:20px;height:20px}
+.lug .ln{font-size:.95rem}
+.lug .lm{font-size:.78rem}
+.lug .bar{grid-column:auto;height:4px;background:var(--c-highest)}
+.lug .bar i{background:var(--on)}
 .lug.done .bar i{background:var(--ok)}
-.lugnone{border-radius:8px;box-shadow:inset 0 0 0 1.5px var(--rule)}
+.lugnone{border-radius:14px}
 
-/* Items: one ruled inventory sheet, low ones flagged on the edge */
-.list{gap:0;border-radius:10px;background:var(--c);box-shadow:inset 0 0 0 1.5px var(--rule);overflow:hidden}
+/* Items: a clean list */
+.list{gap:0;border-radius:14px;background:var(--c);overflow:hidden}
 .row,.row:first-child,.row:last-child{border-radius:0;background:transparent}
-.row+.row{box-shadow:inset 0 1.5px 0 var(--rule)}
-.rowin{min-height:66px;padding:6px 10px 6px 6px;background:transparent}
-.row:has(.st-low) .rowin,.row:has(.st-out) .rowin{box-shadow:inset 5px 0 0 var(--sig)}
-.row:has(.st-out) .rowin{box-shadow:inset 5px 0 0 var(--hot)}
-.open{gap:10px;border-radius:8px}
-.row .av{width:36px;height:36px;color:var(--on-var)!important}
-.row .av svg{width:22px;height:22px}
-.t1{font-size:1rem;font-weight:700}
-.t2{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-.t2 .nt{text-transform:none;letter-spacing:0;font-weight:500}
-@keyframes flash{from{background:color-mix(in srgb,var(--sig) 45%,transparent)}to{background:transparent}}
+.row+.row{box-shadow:inset 0 1px 0 var(--rule)}
+.rowin{min-height:58px;padding:4px 8px 4px 6px;background:transparent}
+.open{gap:12px;padding:6px 8px}
+.row .av{width:auto;height:auto;background:none!important;color:var(--on-var)!important}
+.row .av svg{width:20px;height:20px}
+.t1{font-size:.95rem;font-weight:500}
+.t2{font-size:.8rem;margin-top:0}
+@keyframes flash{from{background:var(--c-high)}to{background:transparent}}
 
-/* Counter: square keys and a big stencil number */
-.step{gap:4px;padding:0;background:transparent}
-.sb{width:38px;height:38px;border-radius:8px;box-shadow:inset 0 0 0 1.5px var(--rule);transition:background-color .12s var(--ease),transform .08s var(--ease)}
-.sb:active:not(:disabled){background:var(--sig);color:#0e0f12;box-shadow:none;transform:scale(.92)}
-.sv{min-width:36px;font-size:1.6rem;font-weight:900;line-height:1;font-variation-settings:"wdth" 45}
-.gauge{width:42px;height:14px;gap:3px}
-.gauge i,.gauge i:first-child,.gauge i:last-child{border-radius:1px}
-.gauge i.on{background:var(--line)}
-.gauge.low i.on{background:var(--hot)}
+/* Counter: quiet keys, the number does the talking */
+.step{gap:0;padding:0;background:transparent}
+.sb{width:36px;height:36px;color:var(--on-var)}
+.sb:active:not(:disabled){background:var(--c-high)}
+.sv{min-width:28px;font-size:1rem;font-weight:600}
+.gauge{width:36px;height:8px}
+.gauge i.on{background:var(--on)}
+.gauge.low i.on{background:var(--acc)}
+
+/* Footer: only the button, and a failure if there was one */
+.foot{margin-top:18px;gap:4px}
+.foot>span:not(.bad){display:none}
+.foot .tonal{height:32px;padding:0 10px;background:transparent;color:var(--on-var);font-size:.8rem}
+.foot .tonal svg{width:16px;height:16px}
 
 /* Buttons */
-.btn{border-radius:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:.82rem}
-.tonal{border-radius:10px;background:transparent;color:var(--on);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:.75rem}
-.foot{font-size:.72rem}
-.fab{height:56px;padding:0 22px 0 18px;border-radius:12px;background:var(--sig);color:#0e0f12;font-weight:900;font-size:1.05rem;letter-spacing:.14em;text-transform:uppercase;font-variation-settings:var(--cond);box-shadow:0 0 0 2px #0e0f12}
-html.dark .fab{box-shadow:none}
-.fab:active{transform:scale(.96)}
-.empty{border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--rule)}
-.qchip{border-radius:6px}
-.sync{border-radius:6px;font-weight:700}
+.btn{border-radius:12px}
+.tonal{background:var(--c-high);color:var(--on)}
+.fab{height:48px;padding:0 18px 0 14px;border-radius:999px;background:var(--on);color:var(--c);font-size:.9rem;font-weight:600}
+.fab svg{width:20px;height:20px}
+.empty{border-radius:14px}
+.qchip{border-color:var(--rule);border-radius:10px}
+.qchip svg,html.dark .qchip svg{color:var(--on-var)}
 
-/* Sheets: flat panels, ink selections */
-.sheet{border-radius:18px 18px 0 0;border-top:3px solid var(--line)}
-@media (min-width:720px){.sheet{border-radius:18px;border:2px solid var(--line)}}
-.shead h2{font-weight:900;letter-spacing:.08em;text-transform:uppercase;font-variation-settings:var(--cond)}
+/* Sheets */
+.sheet{border-radius:22px 22px 0 0}
+@media (min-width:720px){.sheet{border-radius:22px}}
+.shead h2{font-weight:600}
 .av.big{background:var(--c-high)!important;color:var(--on)!important}
-.erow,.erow:first-child,.erow:last-child,.erow.first,.erow.last{border-radius:0}
-.erows{gap:0;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--rule)}
-.erow{background:transparent}
-.erow+.erow{box-shadow:inset 0 1.5px 0 var(--rule)}
-.el{font-weight:700}
-.seg,.picks{border-radius:10px;background:var(--c-high)}
-.seg button,.picks button{border-radius:8px}
-.seg.full button{border-radius:8px}
-.seg button[aria-pressed="true"],.picks button[aria-pressed="true"],.icons button[aria-pressed="true"]{background:var(--line);color:var(--bg)}
-.icons{border-radius:12px}
-.icons button{border-radius:8px}
-.pre{border-radius:10px;background:var(--c-high)}
-.pre .av{width:36px;height:36px}
-.pre .ok{background:var(--sig);color:#0e0f12}
-.switch:checked{background:var(--line)}
-.switch:checked::after{background:var(--sig)}
-html.dark .switch:checked{background:var(--sig)}
-html.dark .switch:checked::after{background:#0e0f12}
-.snack{border-radius:8px}
+.erow{background:var(--c-high)}
+.seg,.picks{background:var(--c-high)}
+.erow .seg,.erow .picks,.erow .step{background:var(--c)}
+.seg button[aria-pressed="true"],.picks button[aria-pressed="true"],.icons button[aria-pressed="true"]{background:var(--on);color:var(--c)}
+.pre{background:var(--c-high)}
+.pre .av{background:none!important;color:var(--on-var)!important}
+.pre .ok{background:var(--on);color:var(--c)}
+.switch:checked{background:var(--on)}
+.switch:checked::after{background:var(--c)}
+.av{background:var(--c-high)!important;color:var(--on-var)!important}
+.sync{background:var(--c);color:var(--acc)}
+
+/* Say each thing once */
+#locs .lm{margin-top:auto}
+#listAside,#lugAside{display:none}
+.sec #lugAside+.acts{margin-left:auto}
+#list .rowin{min-height:52px}
+#list .t2:not(.st-low):not(.st-out):not(:has(.nt)){display:none}
+#list .t2:not(.st-low):not(.st-out):has(.nt)>span:not(.nt){display:none}
+#list .t2 .nt{color:var(--on-var)}
+.t2 .nt::before{content:"· "}
+#list .t2:not(.st-low):not(.st-out) .nt::before{content:none}
+.lug .bar:has(i[style="width:0%"]){visibility:hidden}
 
 @media (hover:hover){
   .loc:hover:not(.sel){background:var(--c-high)}
-  .sb:hover:not(:disabled){background:var(--c-high)}
-  .fab:hover{background:#ffe04a}
-  .tonal:hover:not(:disabled){background:var(--c-high)}
-  #daynight button:hover{background:var(--c-high)}
-  #daynight button[aria-pressed="true"]:hover{background:var(--line)}
+  .loc.lug:hover:not(.sel){background:var(--c-high)}
+  .tonal:hover:not(:disabled),.fab:hover{filter:none;background:var(--c-highest)}
+  .fab:hover{background:var(--on);opacity:.9}
+  .lowchip:hover{filter:none;background:var(--c-high)}
 }
 @media (max-width:520px){
-  h1{font-size:2.6rem}
-  #locs .loc{min-height:140px;padding:12px 8px 10px 10px}
-  .ln{font-size:1.1rem}
+  main{padding-top:18px}
+  .loc{padding:11px 10px}
 }
-
-/* Status board: the three numbers that matter, under the header rule */
-header{margin-bottom:0}
-.sub{display:none}
-.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 20px;border-bottom:1.5px solid var(--rule)}
-.bc{display:flex;flex-direction:column;gap:4px;min-width:0;padding:14px 0 14px}
-.bc+.bc{padding-left:14px;box-shadow:inset 1.5px 0 0 var(--rule)}
-.bc b{align-self:flex-start;font-size:2.5rem;font-weight:900;line-height:.9;font-variant-numeric:tabular-nums;font-variation-settings:"wdth" 40}
-.bc span{font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--on-var);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bc.warn b{padding:2px 7px 0;border-radius:4px;background:var(--sig);color:#0e0f12}
-
-/* Place cards: the count is the headline */
-#locs .lm{align-items:baseline;gap:4px 5px}
-.lnum{font-size:2rem;font-weight:900;line-height:.85;letter-spacing:0;font-variant-numeric:tabular-nums;font-variation-settings:"wdth" 40}
-.lnum{color:var(--on)}
-.loc.sel .lnum{color:inherit}
-#locs .loc>.lm{position:static}
-#locs .lm .chip{position:absolute;top:12px;right:10px;z-index:1}
-
-/* Luggage: one ruled packing list, bar on the right */
-.lugs{grid-template-columns:1fr!important;gap:0;border-radius:10px;background:var(--c);box-shadow:inset 0 0 0 1.5px var(--rule);overflow:hidden}
-.loc.lug{grid-template-columns:auto minmax(0,1fr) 76px;gap:12px;padding:13px 14px;border-radius:0;background:transparent;box-shadow:none}
-.loc.lug+.loc.lug{box-shadow:inset 0 1.5px 0 var(--rule)}
-.loc.lug.sel{background:var(--line);color:var(--bg)}
-html.dark .loc.lug.sel{background:var(--sig);color:#0e0f12}
-.loc.lug.sel::before{left:0;right:auto;top:0;bottom:0;width:5px;height:auto;border-radius:0}
-.lug .bar{grid-column:auto;height:6px}
-.loc.lug.sel .bar{background:color-mix(in srgb,currentColor 22%,transparent)}
-.loc.lug.sel .bar i{background:currentColor}
-.lug .ln{font-size:1rem;font-weight:700;letter-spacing:0;text-transform:none;font-variation-settings:normal}
-.lug .lm{font-size:.78rem;font-weight:500;letter-spacing:0;text-transform:none}
-
-/* Items: sentence case, ink icons, low rows tinted */
-.t2{font-size:.8rem;font-weight:600;letter-spacing:0;text-transform:none}
-.row .av{color:var(--on)!important}
-.row:has(.st-low){background:color-mix(in srgb,var(--sig) 16%,transparent)}
-.row:has(.st-out){background:color-mix(in srgb,var(--hot) 10%,transparent)}
-.lowchip{text-transform:none}
-@media (max-width:370px){.bc b{font-size:2rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -597,7 +564,6 @@ html.dark .loc.lug.sel{background:var(--sig);color:#0e0f12}
   </div>
   <div id="daynight" role="group" aria-label="Day or night mode"><button type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><span class="lbl">Day</span></button><button type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="lbl">Night</span></button></div>
 </header>
-<div id="board" class="board" role="group" aria-label="Summary"></div>
 
 <div id="sync" class="sync" role="status" hidden><span id="syncIcon"></span><span id="syncText">Offline</span></div>
 <section id="down" class="card notice" hidden><p>Kit isn't answering and there's no copy on this phone yet. Trying again by itself.</p></section>
@@ -1337,11 +1303,6 @@ function renderSummary() {
   $("#sub").replaceChildren(!stock.length ? "Gym bag and lockers in one place"
     : lows.length ? h("span", null, `${lows.length} running low`, h("span", { class: "wide", text: ` · reminder at ${S.remind.at}` }))
     : `All stocked · ${plural(stock.length, "item")}`);
-  const cell = (n, label, cls) => h("div", { class: "bc" + (cls ? " " + cls : "") }, h("b", { text: n }), h("span", { text: label }));
-  $("#board").replaceChildren(
-    cell(String(stock.length - lows.length), "In stock"),
-    cell(String(lows.length), "Running low", lows.length ? "warn" : ""),
-    cell(S.remind.at, "Reminder"));
   renderLow(lows);
   renderLocs();
   renderFoot();
@@ -1551,7 +1512,7 @@ function row(it, showLoc) {
     const lug = isLugId(x.loc), bell = x.remind && !lug;
     t2.className = "t2" + (lug ? (x.qty ? " st-ok" : "") : x.qty === 0 ? " st-out" : isLow(x) ? " st-low" : "");
     t2.replaceChildren(...[lug && x.qty ? svg("ui_check") : bell ? svg("ui_bell") : null, h("span", { text: (where ? where + " · " : "") + statusText(x) }),
-      x.note ? h("span", { class: "nt", text: "· " + x.note }) : null].filter(Boolean));
+      x.note ? h("span", { class: "nt", text: x.note }) : null].filter(Boolean));
     open.setAttribute("aria-label", `${x.name}${x.note ? " (" + x.note + ")" : ""}, ${statusText(x)}${bell ? ", reminder on" : ""}. Edit`);
     val.replaceChildren(x.kind === "level" ? gauge(x) : String(x.qty));
     minus.disabled = x.qty <= 0;
