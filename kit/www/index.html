@@ -414,6 +414,9 @@ h1{font-size:1.6rem;font-weight:650;letter-spacing:-.015em}
 #daynight .lbl{display:none}
 #daynight button{width:36px;height:36px;padding:0;justify-content:center;color:var(--on-var)}
 #daynight button[aria-pressed="true"]{display:none}
+#daynight button{touch-action:manipulation}
+html,html body{transition:none}
+body.instant,body.instant *,body.instant *::before,body.instant *::after{transition:none!important;animation:none!important}
 
 /* Search */
 .field{height:44px;border-radius:12px;background:var(--c)}
@@ -2106,9 +2109,19 @@ const night = () => root.classList.contains("dark");
 function syncDN() {
   dn[0].setAttribute("aria-pressed", String(!night()));
   dn[1].setAttribute("aria-pressed", String(night()));
-  $('meta[name="theme-color"]').setAttribute("content", getComputedStyle(root).getPropertyValue("--bg").trim());
+  // --bg for each mode, written out so this doesn't force a style recalc of the whole page
+  $('meta[name="theme-color"]').setAttribute("content", night() ? "#121316" : "#edf1f9");
 }
-function setNight(n) { root.classList.toggle("dark", n); store.set("naspi-theme", n ? "dark" : "light"); syncDN(); }
+/* Switch in one frame: transitions are off while the colours flip (on body, not html, so the Android
+   app's watcher on html's class fires once), then back on two frames later. */
+function setNight(n) {
+  if (n === night()) return;
+  document.body.classList.add("instant");
+  root.classList.toggle("dark", n);
+  syncDN();
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("instant")));
+  setTimeout(() => store.set("naspi-theme", n ? "dark" : "light"));
+}
 dn[0].addEventListener("click", () => setNight(false));
 dn[1].addEventListener("click", () => setNight(true));
 syncDN();
