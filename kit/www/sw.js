@@ -2,7 +2,7 @@
    The data isn't cached here: the page saves the last state and any unsent changes in localStorage.
    VERSION is a hash of the page, written at build time, so a changed page installs a new worker,
    which swaps the cache and makes open pages reload once they're idle. */
-const VERSION = "kit-a9118e4870ce";
+const VERSION = "kit-2d4900c3d9d0";
 const SHELL = ["./", "icon.svg", "manifest.webmanifest", "roboto-flex.woff2",
                "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 

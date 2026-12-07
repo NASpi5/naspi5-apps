@@ -430,8 +430,8 @@ html.dark .text{color:var(--on)}
 .text svg{width:16px;height:16px}
 
 /* Running low: hazard tape down the side, yellow tags */
-#lowwrap .lowlist{position:relative;padding:12px 12px 12px 24px;border-radius:10px;background:var(--c);box-shadow:inset 0 0 0 1.5px var(--rule)}
-#lowwrap .lowlist::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;border-radius:10px 0 0 10px;background:repeating-linear-gradient(-45deg,var(--sig) 0 7px,#0e0f12 7px 14px)}
+#lowwrap .lowlist{position:relative;overflow:hidden;padding:20px 10px 10px;border-radius:10px;background:var(--c);box-shadow:inset 0 0 0 1.5px var(--rule)}
+#lowwrap .lowlist::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:repeating-linear-gradient(-45deg,var(--sig) 0 7px,#0e0f12 7px 14px)}
 .lowchip{height:38px;padding:0 12px 0 4px;border-radius:6px;background:var(--sig);color:var(--on-sig);font-weight:800}
 .lowchip.out{background:var(--hot);color:#fff}
 .lowchip .ic{width:30px;height:30px;border-radius:4px;background:transparent}
@@ -444,8 +444,6 @@ html.dark .text{color:var(--on)}
 .locs,.lugs{gap:10px}
 .loc{border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 1.5px var(--rule)}
 #locs .loc{min-height:150px;padding:14px 10px 12px 12px}
-#locs .loc::after{content:"";position:absolute;top:14px;right:12px;width:26px;height:17px;pointer-events:none;z-index:1;
-  background:repeating-linear-gradient(to bottom,currentColor 0 3px,transparent 3px 7px);opacity:.22;border-radius:1px}
 .loc.sel{background:var(--line);color:var(--bg);box-shadow:none}
 .loc.sel::before{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;border-radius:0 0 8px 8px;background:var(--sig);z-index:1}
 html.dark .loc.sel::before{background:#0e0f12}
@@ -547,6 +545,45 @@ html.dark .switch:checked::after{background:#0e0f12}
   #locs .loc{min-height:140px;padding:12px 8px 10px 10px}
   .ln{font-size:1.1rem}
 }
+
+/* Status board: the three numbers that matter, under the header rule */
+header{margin-bottom:0}
+.sub{display:none}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 20px;border-bottom:1.5px solid var(--rule)}
+.bc{display:flex;flex-direction:column;gap:4px;min-width:0;padding:14px 0 14px}
+.bc+.bc{padding-left:14px;box-shadow:inset 1.5px 0 0 var(--rule)}
+.bc b{align-self:flex-start;font-size:2.5rem;font-weight:900;line-height:.9;font-variant-numeric:tabular-nums;font-variation-settings:"wdth" 40}
+.bc span{font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--on-var);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc.warn b{padding:2px 7px 0;border-radius:4px;background:var(--sig);color:#0e0f12}
+
+/* Place cards: the count is the headline */
+#locs .lm{align-items:baseline;gap:4px 5px}
+.lnum{font-size:2rem;font-weight:900;line-height:.85;letter-spacing:0;font-variant-numeric:tabular-nums;font-variation-settings:"wdth" 40}
+.lnum{color:var(--on)}
+.loc.sel .lnum{color:inherit}
+#locs .loc>.lm{position:static}
+#locs .lm .chip{position:absolute;top:12px;right:10px;z-index:1}
+
+/* Luggage: one ruled packing list, bar on the right */
+.lugs{grid-template-columns:1fr!important;gap:0;border-radius:10px;background:var(--c);box-shadow:inset 0 0 0 1.5px var(--rule);overflow:hidden}
+.loc.lug{grid-template-columns:auto minmax(0,1fr) 76px;gap:12px;padding:13px 14px;border-radius:0;background:transparent;box-shadow:none}
+.loc.lug+.loc.lug{box-shadow:inset 0 1.5px 0 var(--rule)}
+.loc.lug.sel{background:var(--line);color:var(--bg)}
+html.dark .loc.lug.sel{background:var(--sig);color:#0e0f12}
+.loc.lug.sel::before{left:0;right:auto;top:0;bottom:0;width:5px;height:auto;border-radius:0}
+.lug .bar{grid-column:auto;height:6px}
+.loc.lug.sel .bar{background:color-mix(in srgb,currentColor 22%,transparent)}
+.loc.lug.sel .bar i{background:currentColor}
+.lug .ln{font-size:1rem;font-weight:700;letter-spacing:0;text-transform:none;font-variation-settings:normal}
+.lug .lm{font-size:.78rem;font-weight:500;letter-spacing:0;text-transform:none}
+
+/* Items: sentence case, ink icons, low rows tinted */
+.t2{font-size:.8rem;font-weight:600;letter-spacing:0;text-transform:none}
+.row .av{color:var(--on)!important}
+.row:has(.st-low){background:color-mix(in srgb,var(--sig) 16%,transparent)}
+.row:has(.st-out){background:color-mix(in srgb,var(--hot) 10%,transparent)}
+.lowchip{text-transform:none}
+@media (max-width:370px){.bc b{font-size:2rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -560,6 +597,7 @@ html.dark .switch:checked::after{background:#0e0f12}
   </div>
   <div id="daynight" role="group" aria-label="Day or night mode"><button type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><span class="lbl">Day</span></button><button type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="lbl">Night</span></button></div>
 </header>
+<div id="board" class="board" role="group" aria-label="Summary"></div>
 
 <div id="sync" class="sync" role="status" hidden><span id="syncIcon"></span><span id="syncText">Offline</span></div>
 <section id="down" class="card notice" hidden><p>Kit isn't answering and there's no copy on this phone yet. Trying again by itself.</p></section>
@@ -1299,6 +1337,11 @@ function renderSummary() {
   $("#sub").replaceChildren(!stock.length ? "Gym bag and lockers in one place"
     : lows.length ? h("span", null, `${lows.length} running low`, h("span", { class: "wide", text: ` · reminder at ${S.remind.at}` }))
     : `All stocked · ${plural(stock.length, "item")}`);
+  const cell = (n, label, cls) => h("div", { class: "bc" + (cls ? " " + cls : "") }, h("b", { text: n }), h("span", { text: label }));
+  $("#board").replaceChildren(
+    cell(String(stock.length - lows.length), "In stock"),
+    cell(String(lows.length), "Running low", lows.length ? "warn" : ""),
+    cell(S.remind.at, "Reminder"));
   renderLow(lows);
   renderLocs();
   renderFoot();
@@ -1375,7 +1418,7 @@ function placeCard(l, n, lows) {
     h("span", { class: `av a${l.tone == null ? 7 : l.tone}` }, svg(l.icon)),
     h("span", { class: "ln", text: l.short || l.name }),
     l.icon === "locker" ? pinPill(key, l.pin, l.name, () => openLocker("place", l.id, true)) : null,
-    h("span", { class: "lm" }, h("span", { text: plural(n, "item") }), lows ? h("span", { class: "chip t-hy", text: `${lows} low` }) : null));
+    h("span", { class: "lm" }, h("span", { class: "lnum", text: String(n) }), h("span", { text: n === 1 ? "item" : "items" }), lows ? h("span", { class: "chip t-hy", text: `${lows} low` }) : null));
 }
 function lockerCard(k) {
   const key = "locker:" + k.id;
