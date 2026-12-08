@@ -20,7 +20,6 @@ NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "friends")
 NTFY_TOKEN = os.environ.get("NTFY_TOKEN", "")
 HOST = os.environ.get("FN_HOST", "0.0.0.0")
 PORT = int(os.environ.get("FN_PORT", "8310"))
-LOOPBACK = ("127.0.0.1", "::1")
 DAY = datetime.timedelta(days=1)
 
 def rj(p, default):
@@ -84,7 +83,7 @@ def run_send(force=False):
         for f in fr:
             if f["id"] in (a["id"], b["id"]): f["last"] = today.isoformat()
         wj(FRIENDS, fr)
-        st.update(last_weekend=wk, last_pair=[a["name"], b["name"]], last_date=today.isoformat())
+        st.update(last_weekend=wk, last_pair=[a["name"], b["name"]])
     wj(STATE, st)
     return f"sent: {a['name']} & {b['name']}" + (" (test, not recorded)" if force else "")
 
@@ -150,7 +149,7 @@ api('GET','api/friends').then(render);
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
-    def _local(self): return self.client_address[0] in LOOPBACK
+    def _local(self): return self.client_address[0] == "127.0.0.1"
     def _send(self, code, body, ctype="application/json"):
         b = body.encode("utf-8")
         self.send_response(code)
