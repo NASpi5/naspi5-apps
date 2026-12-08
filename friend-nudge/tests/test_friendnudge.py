@@ -60,5 +60,29 @@ class EnvExample(Case):
         self.assertEqual(m.NTFY_TOKEN, "")
 
 
+class DamagedList(Case):
+    DAMAGED = '[\n  {"id": "a1", "name": "Alex Example", "note": "", "last": ""},\n]\n'
+
+    def test_a_nudge_fails_instead_of_seeing_no_friends(self):
+        self.write("friends.json", self.DAMAGED)
+        m = self.load()
+        with self.assertRaises(json.JSONDecodeError):
+            m.run_send(force=True)
+        self.assertEqual(self.sent, [])
+
+    def test_adding_a_friend_does_not_overwrite_it(self):
+        self.write("friends.json", self.DAMAGED)
+        m = self.load()
+        srv = m.HTTPServer(("127.0.0.1", 0), m.H)
+        srv.handle_error = lambda *a: None  # the traceback belongs in the journal, not in the test output
+        self.addCleanup(srv.server_close)
+        c = http.client.HTTPConnection("127.0.0.1", srv.server_address[1], timeout=5)
+        c.request("POST", "/api/friends", json.dumps({"name": "New"}), {"Content-Type": "application/json"})
+        srv.handle_request()
+        with self.assertRaises((http.client.HTTPException, OSError)):
+            c.getresponse()
+        self.assertEqual((self.dir / "friends.json").read_text(encoding="utf-8"), self.DAMAGED)
+
+
 if __name__ == "__main__":
     unittest.main()

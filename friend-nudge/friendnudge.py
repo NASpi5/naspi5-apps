@@ -25,7 +25,7 @@ DAY = datetime.timedelta(days=1)
 
 def rj(p, default):
     try: return json.loads(p.read_text(encoding="utf-8"))
-    except (FileNotFoundError, json.JSONDecodeError): return default
+    except FileNotFoundError: return default
 
 def wj(p, obj):
     tmp = p.with_suffix(".tmp")
