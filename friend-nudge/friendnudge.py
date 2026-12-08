@@ -45,8 +45,11 @@ def pick_friends(fr):
     return random.sample(fr[:max(2, len(fr) // 2)], 2)
 
 def pick_quote(st):
-    qs = [l.split("|", 1) for l in QUOTES.read_text(encoding="utf-8").splitlines()
-          if "|" in l and not l.startswith("#")]
+    """(quote, author), or None when quotes.txt is missing or has no quote|author line."""
+    try: lines = QUOTES.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError: return None
+    qs = [l.split("|", 1) for l in lines if "|" in l and not l.startswith("#")]
+    if not qs: return None
     bag = st.get("quote_bag") or []
     if st.get("quote_n") != len(qs) or not bag:
         bag = list(range(len(qs))); random.shuffle(bag); st["quote_n"] = len(qs)
@@ -73,8 +76,9 @@ def run_send(force=False):
     fr = rj(FRIENDS, [])
     if len(fr) < 2: return "need at least 2 friends in the pool"
     a, b = pick_friends(fr)
-    q, auth = pick_quote(st)
-    ntfy("Weekend check-in", f"Text {label(a)} and {label(b)} today.\n\n\u201c{q}\u201d\n\u2014 {auth}")
+    q = pick_quote(st)
+    ntfy("Weekend check-in", f"Text {label(a)} and {label(b)} today."
+         + (f"\n\n\u201c{q[0]}\u201d\n\u2014 {q[1]}" if q else ""))
     if not force:
         for f in fr:
             if f["id"] in (a["id"], b["id"]): f["last"] = today.isoformat()

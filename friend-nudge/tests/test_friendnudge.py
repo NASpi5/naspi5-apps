@@ -84,5 +84,27 @@ class DamagedList(Case):
         self.assertEqual((self.dir / "friends.json").read_text(encoding="utf-8"), self.DAMAGED)
 
 
+class Quotes(Case):
+    def test_no_quotes_file_still_sends_the_nudge(self):
+        self.write("friends.json", json.dumps(FRIENDS))
+        m = self.load()
+        self.assertTrue(m.run_send(force=True).startswith("sent: "))
+        self.assertEqual(len(self.sent), 1)
+        self.assertNotIn("“", self.sent[0])
+
+    def test_a_quotes_file_without_quotes_still_sends_the_nudge(self):
+        self.write("friends.json", json.dumps(FRIENDS))
+        self.write("quotes.txt", "# quote|author\n\n")
+        m = self.load()
+        self.assertTrue(m.run_send(force=True).startswith("sent: "))
+
+    def test_a_quote_goes_out_with_its_author(self):
+        self.write("friends.json", json.dumps(FRIENDS))
+        self.write("quotes.txt", "A short line.|An Author\n")
+        m = self.load()
+        m.run_send(force=True)
+        self.assertIn("“A short line.”\n— An Author", self.sent[0])
+
+
 if __name__ == "__main__":
     unittest.main()
