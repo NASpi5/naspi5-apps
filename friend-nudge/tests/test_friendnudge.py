@@ -3,6 +3,7 @@
 Every test works in its own empty data folder and nothing is sent: ntfy() is replaced."""
 import datetime
 import http.client
+import http.server
 import importlib.util
 import json
 import os
@@ -11,6 +12,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import time
 import types
 import unittest
 from pathlib import Path
@@ -73,7 +75,7 @@ class DamagedList(Case):
     def test_adding_a_friend_does_not_overwrite_it(self):
         self.write("friends.json", self.DAMAGED)
         m = self.load()
-        srv = m.HTTPServer(("127.0.0.1", 0), m.H)
+        srv = http.server.HTTPServer(("127.0.0.1", 0), m.H)
         srv.handle_error = lambda *a: None  # the traceback belongs in the journal, not in the test output
         self.addCleanup(srv.server_close)
         c = http.client.HTTPConnection("127.0.0.1", srv.server_address[1], timeout=5)
@@ -104,6 +106,48 @@ class Quotes(Case):
         m = self.load()
         m.run_send(force=True)
         self.assertIn("“A short line.”\n— An Author", self.sent[0])
+
+
+class EditDuringSend(Case):
+    def test_a_friend_added_while_ntfy_answers_is_kept(self):
+        self.write("friends.json", json.dumps(FRIENDS))
+        self.write("quotes.txt", "A short line.|An Author\n")
+        m = self.load()
+        m.datetime = types.SimpleNamespace(date=Sunday, timedelta=datetime.timedelta)
+        late = {"id": "c3", "name": "Robin Sample", "note": "", "last": ""}
+
+        def slow_ntfy(title, body):  # the page adds someone while the POST is on its way
+            self.write("friends.json", json.dumps(FRIENDS + [late]))
+        m.ntfy = slow_ntfy
+        self.assertTrue(m.run_send().startswith("sent: "))
+        got = self.friends()
+        self.assertEqual([f["id"] for f in got], ["a1", "b2", "c3"])
+        self.assertEqual([f["last"] for f in got], ["2026-12-06", "2026-12-06", ""])
+
+
+class IdleConnection(Case):
+    def test_an_idle_connection_does_not_block_the_page(self):
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+        env = {k: v for k, v in os.environ.items() if k not in SETTINGS}
+        env.update(FN_DIR=str(self.dir), FN_HOST="127.0.0.1", FN_PORT=str(port))
+        p = subprocess.Popen([sys.executable, str(APP / "friendnudge.py"), "serve"], env=env)
+        self.addCleanup(p.wait)
+        self.addCleanup(p.kill)
+        for _ in range(50):
+            try:
+                idle = socket.create_connection(("127.0.0.1", port), timeout=0.2)
+                break
+            except OSError:
+                self.assertIsNone(p.poll(), "the server stopped")
+                time.sleep(0.1)
+        else:
+            self.fail("the server did not start")
+        self.addCleanup(idle.close)
+        c = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+        c.request("GET", "/api/summary")
+        self.assertEqual(c.getresponse().status, 200)
 
 
 if __name__ == "__main__":

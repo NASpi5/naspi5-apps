@@ -2,7 +2,7 @@
 """friendnudge: weekend 'text two friends' ntfy nudge + tiny web UI.
 UI and edits are loopback-only (reached via Tailscale Serve); /api/summary is readable from the LAN for Homepage."""
 import json, os, random, sys, datetime, urllib.request, uuid
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 DATA = Path(os.environ.get("FN_DIR", str(Path(__file__).resolve().parent / "data")))
@@ -80,6 +80,7 @@ def run_send(force=False):
     ntfy("Weekend check-in", f"Text {label(a)} and {label(b)} today."
          + (f"\n\n\u201c{q[0]}\u201d\n\u2014 {q[1]}" if q else ""))
     if not force:
+        fr = rj(FRIENDS, [])  # again: the page may have changed the list while ntfy was answering
         for f in fr:
             if f["id"] in (a["id"], b["id"]): f["last"] = today.isoformat()
         wj(FRIENDS, fr)
@@ -194,6 +195,6 @@ class H(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd == "serve": HTTPServer((HOST, PORT), H).serve_forever()
+    if cmd == "serve": ThreadingHTTPServer((HOST, PORT), H).serve_forever()
     elif cmd == "send": print(run_send(force="--force" in sys.argv))
     else: sys.exit("usage: friendnudge.py serve | send [--force]")
