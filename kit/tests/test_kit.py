@@ -1,0 +1,75 @@
+"""Run from kit/:  python3 -m unittest discover tests
+
+Every test works on an empty temporary KIT_DIR with no ntfy token, so nothing can be sent."""
+import contextlib
+import http.client
+import importlib.util
+import io
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+APP = Path(__file__).resolve().parent.parent
+SETTINGS = ("KIT_HOST", "KIT_PORT", "KIT_TZ", "KIT_REMIND_AT", "KIT_PUBLIC_URL", "NTFY_URL", "NTFY_TOPIC", "NTFY_TOKEN")
+
+
+class Case(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp(prefix="kit-test-"))
+        self.addCleanup(shutil.rmtree, self.dir)
+        for k in SETTINGS:
+            os.environ.pop(k, None)
+        os.environ["KIT_DIR"] = str(self.dir)
+        spec = importlib.util.spec_from_file_location("kit", APP / "kit.py")
+        self.kit = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.kit)
+
+    def serve(self):
+        srv = self.kit.Server(("127.0.0.1", 0), self.kit.Handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        self.port = srv.server_address[1]
+
+    def post(self, path, obj):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        self.addCleanup(c.close)
+        c.request("POST", path, json.dumps(obj), {"Content-Type": "application/json"})
+        r = c.getresponse()
+        return r.status, json.loads(r.read())
+
+
+class EnvFile(Case):
+    def run_kit(self, *args):
+        env = {k: v for k, v in os.environ.items() if k not in SETTINGS}
+        return subprocess.run([sys.executable, str(APP / "kit.py"), *args], env=env, capture_output=True, text=True, timeout=20)
+
+    def test_check_run_by_hand_reads_the_env_file(self):
+        (self.dir / ".env").write_text("# a comment\nNTFY_URL=http://127.0.0.1:9\nNTFY_TOKEN=tk_test\n", encoding="utf-8")
+        r = self.run_kit("check")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("can't reach ntfy at http://127.0.0.1:9", r.stdout)
+
+    def test_check_names_the_file_when_the_token_is_missing(self):
+        r = self.run_kit("check")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(str(self.dir / ".env"), r.stdout)
+
+    def test_what_systemd_set_wins_over_the_file(self):
+        (self.dir / ".env").write_text("NTFY_TOPIC=from-file\n", encoding="utf-8")
+        os.environ["NTFY_TOPIC"] = "from-unit"
+        spec = importlib.util.spec_from_file_location("kit", APP / "kit.py")
+        k = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(k)
+        self.assertEqual(k.NTFY_TOPIC, "from-unit")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -8,7 +8,8 @@ reminder when anything with the bell on runs low, and locker PINs. Stdlib only.
   kit.py check                confirm ntfy answers and accepts the token
   kit.py low                  print what is low, send nothing
 
-Config comes from the .env next to kit.py (systemd EnvironmentFile). Data lives in
+Config comes from .env in KIT_DIR (the folder kit.py is in, unless set): systemd passes it as
+EnvironmentFile, and kit.py reads it itself when a command is run by hand. Data lives in
 data/kit.json (under KIT_DIR), written atomically, so a nightly backup can pick it up.
 """
 import datetime
@@ -27,6 +28,15 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 KIT_DIR = os.environ.get("KIT_DIR", os.path.dirname(os.path.abspath(__file__)))
+ENV_FILE = os.path.join(KIT_DIR, ".env")
+try:
+    with open(ENV_FILE, encoding="utf-8") as _f:
+        for _line in _f:
+            _k, _eq, _v = _line.partition("=")
+            if _eq and not _k.lstrip().startswith(("#", ";")):
+                os.environ.setdefault(_k.strip(), _v.strip())  # what systemd already set stays
+except OSError:  # none, or not readable by this user: the unit's EnvironmentFile is then the only source
+    pass
 DATA_DIR = os.path.join(KIT_DIR, "data")
 DATA = os.path.join(DATA_DIR, "kit.json")
 REMIND_LOG = os.path.join(DATA_DIR, "remind.json")
@@ -338,7 +348,7 @@ def low_rows(d, bell_only=True):
 
 def ntfy_request(path, body=None):
     if not NTFY_TOKEN:
-        raise RuntimeError("NTFY_TOKEN is empty in the .env next to kit.py")
+        raise RuntimeError(f"NTFY_TOKEN is empty (looked in {ENV_FILE})")
     req = urllib.request.Request(
         NTFY_URL + path, data=None if body is None else json.dumps(body).encode(),
         method="GET" if body is None else "POST",

@@ -11,16 +11,16 @@ Python 3.10+, standard library only. Data is one JSON file, `data/kit.json`, wri
 ```sh
 sudo useradd --system --home /opt/kit kit
 sudo mkdir -p /opt/kit/data && sudo cp -r kit.py www /opt/kit/ && sudo chown -R kit:kit /opt/kit/data
-sudo cp .env.example /opt/kit/.env && sudo chmod 600 /opt/kit/.env   # then fill it in
+sudo cp .env.example /opt/kit/.env && sudo chown root:kit /opt/kit/.env && sudo chmod 640 /opt/kit/.env   # then fill it in
 sudo cp systemd/* /etc/systemd/system/ && sudo systemctl daemon-reload
 sudo systemctl enable --now kit.service kit-remind.timer
-python3 /opt/kit/kit.py check     # ntfy answers and accepts the token
+sudo -u kit python3 /opt/kit/kit.py check     # ntfy answers and accepts the token
 ```
 
 The page listens on `KIT_HOST:KIT_PORT` (127.0.0.1:8330 by default): reach it through a reverse proxy or
 Tailscale Serve. `/api/summary` is meant for a dashboard tile; everything else is for the page itself.
 
-Other commands: `kit.py remind` (send the reminder now), `kit.py low` (print what is low).
+Other commands, run the same way: `kit.py remind` (send the reminder now), `kit.py low` (print what is low).
 
 The gym bag and the two lockers are always there (rename them in the page); add your own bags as places
 or as luggage. Settings: see `.env.example`.
