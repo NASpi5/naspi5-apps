@@ -71,6 +71,19 @@ class Validation(Case):
         self.assertEqual((code, out["item"]["name"], out["item"]["qty"]), (201, "Towel", 2))
 
 
+class DamagedData(Case):
+    def test_a_damaged_data_file_is_a_server_error_with_a_log_line(self):
+        os.makedirs(self.kit.DATA_DIR)
+        Path(self.kit.DATA).write_text('{"items": [', encoding="utf-8")
+        self.serve()
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code, out = self.post("/api/items", {"name": "Towel"})
+        self.assertEqual(code, 500)
+        self.assertIn("kit.json", err.getvalue())
+        self.assertEqual(Path(self.kit.DATA).read_text(encoding="utf-8"), '{"items": [')
+
+
 class EnvFile(Case):
     def run_kit(self, *args):
         env = {k: v for k, v in os.environ.items() if k not in SETTINGS}

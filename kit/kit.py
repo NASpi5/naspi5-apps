@@ -102,6 +102,8 @@ def load():
             d = json.load(f)
     except FileNotFoundError:
         d = {}
+    except ValueError as e:  # not the caller's bad input: keep it out of the 400 answers
+        raise RuntimeError(f"{DATA} is damaged: {e}") from None
     d.setdefault("rev", 0)
     d.setdefault("locations", [dict(x) for x in DEFAULT_LOCATIONS])
     d.setdefault("items", [])
@@ -436,8 +438,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
     server_version = "kit"
     sys_version = ""
 
-    def log_message(self, fmt, *args):
-        pass  # quiet; failures are printed where they happen
+    def log_request(self, code="-", size="-"):
+        pass  # no access log; errors still reach the journal
 
     def local(self):
         try:
