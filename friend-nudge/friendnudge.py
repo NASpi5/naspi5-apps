@@ -144,7 +144,7 @@ function render(fr){const ul=$('list');ul.innerHTML='';
  $('count').textContent=fr.length+(fr.length===1?' friend':' friends')}
 $('f').onsubmit=async e=>{e.preventDefault();try{render(await api('POST','api/friends',{name:$('name').value,note:$('note').value}));$('name').value='';$('note').value='';$('name').focus()}catch(err){$('msg').textContent=err.message}};
 $('test').onclick=async()=>{$('msg').textContent='Sending…';try{$('msg').textContent=(await api('POST','api/test')).result}catch(err){$('msg').textContent='Error: '+err.message}};
-api('GET','api/friends').then(render);
+api('GET','api/friends').then(render).catch(err=>{$('msg').textContent='Error: '+err.message});
 </script></body></html>"""
 
 class H(BaseHTTPRequestHandler):
