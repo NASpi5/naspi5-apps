@@ -1,5 +1,6 @@
 import os, json, sqlite3, time, io, csv, urllib.request, urllib.parse, datetime as dt
 import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, StreamingResponse, JSONResponse
 from pydantic import BaseModel
@@ -340,7 +341,10 @@ def news(region: str = "US"):
     for i in items:
         if i["title"] in merged: merged[i["title"]]["syms"].append(i["sym"])
         else: merged[i["title"]] = {**i, "syms":[i["sym"]]}
-    return {"region": region, "items": list(merged.values())[:10]}
+    def when(i):
+        try: return parsedate_to_datetime(i["pub"]).timestamp()
+        except (TypeError, ValueError): return 0
+    return {"region": region, "items": sorted(merged.values(), key=when, reverse=True)[:10]}
 
 @app.get("/api/chart/{sym}")
 def chart(sym: str, range: str = "1y", date_from: str = None, date_to: str = None):

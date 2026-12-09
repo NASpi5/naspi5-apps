@@ -97,5 +97,23 @@ class Holidays(Case):
         self.assertEqual(len(calls), n)
 
 
+class News(Case):
+    def test_the_ten_newest_are_kept_whatever_feed_they_came_from(self):
+        def item(n, day):
+            return f"<item><title>T{n}</title><link>https://example.com/{n}</link><pubDate>{day:02d} Jan 2026 10:00:00 +0000</pubDate></item>"
+
+        def fetch_raw(url, ttl=300):
+            if "%5EGSPC" in url:
+                body = "".join(item(n, n) for n in range(1, 13))       # twelve old ones, 1 to 12 January
+            else:
+                body = item(99, 20)                                     # one newer, 20 January
+            return f"<rss><channel>{body}</channel></rss>".encode()
+        self.app.fetch_raw = fetch_raw
+        titles = [i["title"] for i in self.app.news("US")["items"]]
+        self.assertEqual(len(titles), 10)
+        self.assertEqual(titles[0], "T99")
+        self.assertEqual(titles[1:3], ["T12", "T11"])
+
+
 if __name__ == "__main__":
     unittest.main()
