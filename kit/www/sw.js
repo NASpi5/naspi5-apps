@@ -3,7 +3,7 @@
    VERSION is the first 12 hex digits of index.html's SHA-256, typed in by hand after every change to the
    page (tests/test_kit.py fails until it matches), so a changed page installs a new worker, which swaps
    the cache and makes open pages reload once they're idle. */
-const VERSION = "kit-eddf5eaf957a";
+const VERSION = "kit-61b143130f11";
 const SHELL = ["./", "icon.svg", "manifest.webmanifest", "roboto-flex.woff2",
                "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 

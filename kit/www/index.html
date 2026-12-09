@@ -68,11 +68,9 @@ h1{margin:0;line-height:1.25;font-size:1.6rem;font-weight:650;letter-spacing:-.0
 .sub{margin:1px 0 0;color:var(--on-var);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.85rem}
 
 /* Day / Night */
-#daynight{display:flex;flex:none;border-radius:999px;transition:background-color .3s var(--ease);padding:0;gap:0;background:transparent}
-#daynight button{display:flex;align-items:center;gap:6px;border:0;border-radius:999px;background:transparent;font-size:.85rem;font-weight:500;cursor:pointer;transition:background-color .2s var(--ease),color .2s var(--ease);width:36px;height:36px;padding:0;justify-content:center;color:var(--on-var);touch-action:manipulation}
-#daynight button[aria-pressed="true"]{background:var(--primary-c);color:var(--on-primary-c);display:none}
+#daynight{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--on-var);cursor:pointer;transition:background-color .2s var(--ease),color .2s var(--ease);touch-action:manipulation}
 #daynight svg{width:18px;height:18px}
-#daynight .lbl{display:none}
+html.dark #daynight .moon,html:not(.dark) #daynight .sun{display:none}
 
 /* Surfaces */
 .card{padding:18px 18px 16px;border-radius:24px;background:var(--c);transition:background-color .3s var(--ease)}
@@ -128,7 +126,6 @@ input::placeholder{color:var(--on-var);opacity:1}
 .lpin.on{background:var(--on);color:var(--c)}
 .lpin.on svg{opacity:1}
 .lpin.add{color:var(--on-var)}
-html.dark .lpin.add{color:var(--ig)}
 .lpin.none{cursor:default;color:var(--on-var)}
 .pin{flex:1;min-width:0;font-weight:600;line-height:1.45rem;letter-spacing:.08em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem}
 .pin.dots{letter-spacing:.18em;opacity:.75}
@@ -156,6 +153,7 @@ html.dark .lpin.add{color:var(--ig)}
 .lug .lt2{display:flex;flex-direction:column;gap:1px;min-width:0}
 .lug .lm{display:block;min-height:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.78rem}
 #locs .ln{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}
+.gym .ln{padding-right:28px}
 .lug.done:not(.sel) .lm{color:var(--ok);font-weight:500}
 #locs .lm{margin-top:auto}
 .lnum{font-weight:600;color:inherit}
@@ -191,6 +189,7 @@ html.dark .lpin.add{color:var(--ig)}
 .row.armed .swipebg{background:var(--err);color:var(--on-err)}
 .rowin{position:relative;display:flex;align-items:center;gap:8px;touch-action:pan-y;transition:transform .25s var(--ease),background-color .3s var(--ease);min-height:58px;padding:4px 8px 4px 6px;background:transparent}
 .row.swiping .rowin{transition:none}
+.row.swiping .rowin,.row.gone .rowin{background:var(--c)}
 .row.gone{transition:height .24s var(--ease)}
 .open{flex:1;min-width:0;display:flex;align-items:center;margin:0;border:0;border-radius:18px;background:transparent;text-align:left;cursor:pointer;gap:12px;padding:6px 8px}
 .tx{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -234,7 +233,6 @@ html.dark .lpin.add{color:var(--ig)}
 /* Footer */
 .foot{display:flex;flex-direction:column;align-items:center;gap:4px;margin:18px 8px 0;color:var(--on-var);font-size:.8rem;text-align:center}
 .foot .bad{color:var(--err)}
-.foot>span:not(.bad){display:none}
 .foot .tonal{margin-top:4px;height:32px;padding:0 10px;background:transparent;color:var(--on-var);font-size:.8rem}
 
 /* Add button (extended FAB) */
@@ -309,7 +307,7 @@ label.erow{cursor:pointer}
 /* Add sheet */
 .addform{display:flex;gap:8px;margin-top:10px}
 .addform .field{flex:1;min-width:0}
-.addform .btn{height:52px;padding:0 20px 0 16px}
+.addform .btn{height:44px;padding:0 20px 0 16px}
 .presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px;margin-top:14px}
 .pre{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:12px 4px 10px;border:0;border-radius:18px;color:var(--on);font-size:.75rem;font-weight:500;line-height:1.2;text-align:center;cursor:pointer;transition:background-color .15s var(--ease),opacity .15s var(--ease);background:var(--c-high)}
 .pre .av{width:40px;height:40px;border-radius:13px;background:none;color:var(--on-var)}
@@ -337,8 +335,7 @@ body.modal .snack.show{transform:translate(-50%,0)}
 .nojs{max-width:680px;margin:0 auto;padding:16px;text-align:center}
 
 @media (hover:hover){
-  #daynight button:hover{background:var(--c-high)}
-  #daynight button[aria-pressed="true"]:hover{background:var(--primary-c)}
+  #daynight:hover{background:var(--c-high)}
   .btn:hover:not(:disabled){background:color-mix(in srgb,var(--on-primary) 10%,var(--primary))}
   .text:hover,.icon-btn:hover,.clear:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}
   .tonal:hover:not(:disabled){background:var(--c-highest)}
@@ -359,7 +356,6 @@ body.modal .snack.show{transform:translate(-50%,0)}
 @media (max-width:520px){
   main{padding:18px 12px 120px}
   header{gap:12px}
-  .lbl{display:none}
   .loc{padding:11px 10px}
 }
 @media (max-width:400px){
@@ -380,7 +376,7 @@ body.modal .snack.show{transform:translate(-50%,0)}
     <h1>Kit</h1>
     <p class="sub" id="sub">&nbsp;</p>
   </div>
-  <div id="daynight" role="group" aria-label="Day or night mode"><button type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><span class="lbl">Day</span></button><button type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="lbl">Night</span></button></div>
+  <button type="button" id="daynight"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
 </header>
 
 <div id="sync" class="sync" role="status" hidden><span id="syncIcon"></span><span id="syncText">Offline</span></div>
@@ -546,7 +542,7 @@ const ICAT = {
   "hand-wraps": "gear", card: "gear", dumbbell: "gear", run: "gear", charger: "gear", umbrella: "gear", keys: "gear",
   glasses: "gear", sunglasses: "gear", "power-bank": "gear", adapter: "gear", ereader: "gear", tablet: "gear", camera: "gear",
   "neck-pillow": "gear", "eye-mask": "gear", earplugs: "gear",
-  pill: "health", pills: "health", plaster: "health", sanitiser: "health", tissues: "health",
+  pill: "health", pills: "health", plaster: "health", "first-aid": "health", sanitiser: "health", tissues: "health",
   mug: "food", coffee: "food", snack: "food", protein: "food", fruit: "food",
   "wash-bag": "bags", sack: "bags", tote: "bags", cubes: "bags", tag: "bags",
   backpack: "bags", "carry-on": "bags", suitcase: "bags", briefcase: "bags",
@@ -771,7 +767,7 @@ const KINDS = {
   locker: { path: "lockers", list: s => s.lockers },
   place: { path: "places", list: s => s.locations }
 };
-const tOf = op => op.t || "item";  // changes saved by the version before lockers are all items
+const tOf = op => op.t || "item";  // item changes are queued without t
 let base = null, S = null, outbox = [];
 let cur = store.get("kit-loc") || "bag";
 let lugOpen = store.get("kit-lug") !== "0";
@@ -793,8 +789,10 @@ async function api(method, path, body, opId, ms = 9000) {
   catch (e) { throw Object.assign(new Error("offline"), { net: true }); }
   finally { clearTimeout(timer); }
   let j = {};
-  try { j = await r.json(); } catch (e) {}
-  if (!r.ok) throw Object.assign(new Error(j.error || `HTTP ${r.status}`), { status: r.status, net: r.status >= 500 });
+  try { j = await r.json(); }
+  catch (e) { if (r.ok) throw Object.assign(new Error("offline"), { net: true }); }  // 200 but not JSON: something else answered
+  // a 5xx is "can't reach Kit" unless Kit itself wrote the answer
+  if (!r.ok) throw Object.assign(new Error(j.error || `HTTP ${r.status}`), { status: r.status, net: r.status >= 500 && j.ok !== false, body: j });
   return j;
 }
 const local = id => S && S.items.find(x => x.id === id);
@@ -1008,7 +1006,6 @@ async function refresh() {
   const mine = epoch;
   try {
     const j = await api("GET", "state", undefined, null, 6000);
-    if (!Array.isArray(j.lockers)) j.lockers = [];
     setOnline(true);
     lastSync = Date.now();
     $("#down").hidden = true;
@@ -1115,7 +1112,8 @@ function renderSummary() {
   const stock = S.items.filter(i => !isLugId(i.loc));  // luggage is a packing list, not stock
   const lows = stock.filter(isLow);
   $("#sub").replaceChildren(!stock.length ? "Gym bag and lockers in one place"
-    : lows.length ? h("span", null, `${lows.length} running low`, h("span", { class: "wide", text: ` · reminder at ${S.remind.at}` }))
+    : lows.length ? h("span", null, `${lows.length} running low`,
+        S.remind.ready && lows.some(i => i.remind) ? h("span", { class: "wide", text: ` · reminder at ${S.remind.at}` }) : null)
     : `All stocked · ${plural(stock.length, "item")}`);
   renderLow(lows);
   renderLocs();
@@ -1250,7 +1248,7 @@ function renderList() {
 }
 function renderResults() {
   const ix = new Map(ordered().map((l, i) => [l.id, i]));
-  const hits = S.items.filter(it => norm(it.name + " " + (it.note || "")).includes(query) || norm(groupOf(it.icon)).includes(query))
+  const hits = S.items.filter(it => norm(it.name + " " + (it.note || "")).includes(query))
     .sort((a, b) => ix.get(a.loc) - ix.get(b.loc) || order(a, b));
   $("#resTitle").textContent = hits.length ? `Found ${plural(hits.length, "item")}` : "Results";
   $("#reslist").replaceChildren(...hits.map(it => row(it, true)));
@@ -1259,17 +1257,9 @@ function renderResults() {
 }
 function renderFoot() {
   const r = S.remind, f = $("#foot");
-  const kids = [h("span", { text: r.ready
-    ? `At ${r.at}, anything low with the bell on goes to ntfy topic “${r.topic}”.`
-    : "Reminders are off: no ntfy token in ~/docker/kit/.env" })];
-  const last = r.last;
-  if (last && last.at) {
-    const when = fmtWhen(new Date(last.at));
-    const text = !last.ok ? `Last try ${when} failed: ${last.error || "unknown error"}`
-      : last.how === "manual" ? (last.sent ? `Sent by hand ${when}: ${plural(last.sent, "item")}` : `Test sent ${when}`)
-      : last.sent ? `Last reminder ${when}: ${plural(last.sent, "item")}` : `Checked ${when}, nothing was low`;
-    kids.push(h("span", { class: last.ok ? null : "bad", text }));
-  }
+  const kids = [], last = r.last;
+  if (!r.ready) kids.push(h("span", { text: "Reminders are off: Kit has no ntfy token" }));
+  if (last && last.at && !last.ok) kids.push(h("span", { class: "bad", text: `Last try ${fmtWhen(new Date(last.at))} failed: ${last.error || "unknown error"}` }));
   kids.push(h("button", { class: "tonal", type: "button", disabled: !r.ready || !online, onclick: sendNow }, svg("ui_send"), "Send reminder now"));
   f.replaceChildren(...kids);
 }
@@ -1291,8 +1281,10 @@ async function sendNow(e) {
     saveLocal();
     snack(j.sent ? `Sent ${plural(j.sent, "item")} to ntfy` : "Test sent to ntfy, nothing is low");
   } catch (err) {
-    snack(err.net ? "Can't reach Kit right now" : err.status === 429 ? "Just sent one, try again in a few seconds" : `Couldn't send: ${err.message}`);
-    if (err.net) goOffline(); else refresh();
+    const last = err.body && err.body.last;
+    if (last) { S.remind.last = last; saveLocal(); }
+    snack(err.net ? "Can't reach Kit right now" : err.status === 429 ? "Just sent one, try again in a few seconds" : `Couldn't send: ${last && last.error || err.message}`);
+    if (err.net) goOffline(); else if (!last) refresh();
   }
   renderFoot();
 }
@@ -1503,7 +1495,7 @@ function renderPresets() {
 }
 const placeName = id => { const l = S.locations.find(x => x.id === id); return l ? l.name.charAt(0).toLowerCase() + l.name.slice(1) : ""; };
 $("#addName").addEventListener("input", renderPresets);
-$("#addForm").addEventListener("submit", async e => {
+$("#addForm").addEventListener("submit", e => {
   e.preventDefault();
   const raw = $("#addName").value.trim().replace(/\s+/g, " ");
   if (!raw) return;
@@ -1512,8 +1504,10 @@ $("#addForm").addEventListener("submit", async e => {
   if (!noted && S.items.some(i => i.loc === addLoc && norm(i.name) === norm(raw))) { snack(`${raw} is already in the ${placeName(addLoc)}`); return; }
   const f = p ? presetFields(p) : { icon: "package", kind: "count", qty: 1, min: 0, remind: false };
   f.name = raw.charAt(0).toUpperCase() + raw.slice(1);
-  const it = await add(f, addLoc);
-  if (it) { $("#addName").value = ""; renderPresets(); if (noted) openEdit(it.id, true); }
+  const it = add(f, addLoc);
+  $("#addName").value = "";
+  renderPresets();
+  if (noted) openEdit(it.id, true);
 });
 
 /* Edit sheet */
@@ -1588,9 +1582,11 @@ $("#eKind").addEventListener("click", e => {
   const b = e.target.closest("button[data-kind]");
   const it = local(editId);
   if (!b || !it || b.dataset.kind === it.kind) return;
-  change(it.id, b.dataset.kind === "level"
+  const was = { kind: it.kind, qty: it.qty, min: it.min }, id = it.id;
+  change(id, b.dataset.kind === "level"
     ? { kind: "level", qty: it.qty > 0 ? 4 : 0, min: 1 }
     : { kind: "count", qty: it.qty > 0 ? 1 : 0, min: 0 });
+  snack(`${it.name} is now a ${b.dataset.kind}`, "Undo", () => change(id, was));
 });
 $("#eRemind").addEventListener("change", e => change(editId, { remind: e.currentTarget.checked }));
 $("#eDel").append(svg("ui_delete"), "Delete");
@@ -1897,26 +1893,24 @@ function snack(msg, action, fn) {
 }
 function hideSnack() { snackEl.classList.remove("show"); document.body.classList.remove("snacking"); }
 
-const dn = document.querySelectorAll("#daynight button");
 const night = () => root.classList.contains("dark");
 function syncDN() {
-  dn[0].setAttribute("aria-pressed", String(!night()));
-  dn[1].setAttribute("aria-pressed", String(night()));
+  const to = `Switch to ${night() ? "day" : "night"} mode`;
+  $("#daynight").setAttribute("aria-label", to);
+  $("#daynight").title = to;
   // --bg for each mode, written out so this doesn't force a style recalc of the whole page
   $('meta[name="theme-color"]').setAttribute("content", night() ? "#121316" : "#edf1f9");
 }
 /* Switch in one frame: transitions are off while the colours flip (on body, not html, so the Android
    app's watcher on html's class fires once), then back on two frames later. */
 function setNight(n) {
-  if (n === night()) return;
   document.body.classList.add("instant");
   root.classList.toggle("dark", n);
   syncDN();
   requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("instant")));
   setTimeout(() => store.set("naspi-theme", n ? "dark" : "light"));
 }
-dn[0].addEventListener("click", () => setNight(false));
-dn[1].addEventListener("click", () => setNight(true));
+$("#daynight").addEventListener("click", () => setNight(!night()));
 syncDN();
 
 /* The Add button slides away while scrolling down so it never sits on a + button, back on scroll up */
