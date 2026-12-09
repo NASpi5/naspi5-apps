@@ -1,8 +1,8 @@
 # Friend Nudge
 
 Every weekend, at a random time between 17:30 and 18:30, a push notification through ntfy suggests two
-friends to text: the ones you've been out of touch with longest, with your note about each, and a quote.
-A tiny web page keeps the list and marks who you've texted.
+friends to text, picked at random from the half of your list nudged least recently, with your note about
+each, and a quote. A tiny web page keeps the list: add, remove, send a test nudge.
 
 Python 3.10+, standard library only.
 
@@ -17,7 +17,7 @@ sudo cp quotes.example.txt /opt/friend-nudge/data/quotes.txt
 sudo chown -R friendnudge /opt/friend-nudge/data && sudo chmod 600 /opt/friend-nudge/data/.env
 sudo cp systemd/* /etc/systemd/system/ && sudo systemctl daemon-reload
 sudo systemctl enable --now friendnudge-web.service friendnudge.timer
-python3 /opt/friend-nudge/friendnudge.py send --force   # try a nudge now
+sudo -u friendnudge python3 /opt/friend-nudge/friendnudge.py send --force   # try a nudge now
 ```
 
 The data folder is `FN_DIR` (default: `data/` next to the script). `friends.json` is a list of
