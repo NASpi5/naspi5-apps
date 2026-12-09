@@ -192,7 +192,7 @@ ANNOUNCED = {
 MEETINGS = {
  "FED":{"series":"DFEDTARU","label":"Federal Reserve (FOMC)","dates":["2026-01-28","2026-03-18","2026-04-29","2026-06-17","2026-07-29","2026-09-16","2026-10-28","2026-12-09"]},
  "ECB":{"series":"ECBDFR","label":"European Central Bank","dates":["2026-02-05","2026-03-19","2026-04-30","2026-06-11","2026-07-23","2026-09-10","2026-10-29","2026-12-17"]},
- "BOE":{"series":"BOERUKM","label":"Bank of England (MPC)","dates":["2026-02-05","2026-03-19","2026-04-30","2026-06-18","2026-07-30","2026-09-17","2026-11-05","2026-12-17"]},
+ "BOE":{"label":"Bank of England (MPC)","dates":["2026-02-05","2026-03-19","2026-04-30","2026-06-18","2026-07-30","2026-09-17","2026-11-05","2026-12-17"]},
  "BOJ":{"series":"IRSTCI01JPM156N","label":"Bank of Japan (MPM)","dates":["2026-01-23","2026-03-19","2026-04-28","2026-06-16","2026-07-31","2026-09-18","2026-10-30","2026-12-18"]},
 }
 
@@ -335,7 +335,7 @@ def summary(region: str = "US", spark: int = 0):
     syms = REGIONS.get(region, REGIONS["US"])
     idx = get_order("indices:"+region, syms); wl = get_order("watchlist", wl)
     sp = bool(spark)
-    return {"banks":banks,"regions":list(REGIONS.keys()),"region":region,
+    return {"banks":banks,"regions":list(REGIONS.keys()),
             "indices":[quote(s, sp) for s in idx],"watchlist":[quote(s, sp) for s in wl]}
 
 @app.get("/api/news")
@@ -353,16 +353,16 @@ def news(region: str = "US"):
     merged = {}
     for i in items:
         if i["title"] in merged: merged[i["title"]]["syms"].append(i["sym"])
-        else: merged[i["title"]] = {**i, "syms":[i["sym"]]}
+        else: merged[i["title"]] = {"title": i["title"], "link": i["link"], "pub": i["pub"], "syms": [i["sym"]]}
     def when(i):
         try: return parsedate_to_datetime(i["pub"]).timestamp()
         except (TypeError, ValueError): return 0
-    return {"region": region, "items": sorted(merged.values(), key=when, reverse=True)[:10]}
+    return {"items": sorted(merged.values(), key=when, reverse=True)[:10]}
 
 @app.get("/api/chart/{sym}")
 def chart(sym: str, range: str = "1y", date_from: str = None, date_to: str = None):
     m, pts = series(sym, range, date_from, date_to)
-    return {"symbol": sym, "name": m.get("shortName", sym),
+    return {"name": m.get("shortName", sym),
             "high52": m.get("fiftyTwoWeekHigh"), "low52": m.get("fiftyTwoWeekLow"),
             "beta": beta(sym) if sym != "^GSPC" else 1.0,
             "t": [p[0] for p in pts], "c": [p[1] for p in pts]}
@@ -413,14 +413,13 @@ HTML = r"""<!doctype html>
 <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2"></script>
 <style>
-/* Same tokens as Homepage's custom.css. Day is the default; Night is html.dark.
-   Green and red are kept for price moves; the app icon uses Homepage's Money accent. */
+/* Day is the default; Night is html.dark. Green and red are kept for price moves. */
 @font-face{font-family:"Roboto Flex";src:url("/font/roboto-flex.woff2") format("woff2");font-weight:100 1000;font-display:swap}
 :root{
   --bg:#edf1f9;--c:#fff;--c-high:#e9eef6;--c-highest:#dde3ee;
   --on:#1b1b21;--on-var:#464855;
   --primary:#4355b9;--on-primary:#fff;--primary-c:#dee0ff;--on-primary-c:#00105c;
-  --err:#ba1a1a;--err-c:#ffdad6;--on-err-c:#410002;--warn-c:#ffdea8;--on-warn-c:#271900;
+  --err:#ba1a1a;--warn-c:#ffdea8;--on-warn-c:#271900;
   --up:#146c2e;--up-c:#c4eed0;--dn:#ba1a1a;--dn-c:#ffdad6;
   --tint-c:#c4eed0;--tint-on:#146c2e;
   --inv:#303036;--on-inv:#f2f0f4;--scrim:rgba(20,22,30,.38);
@@ -432,7 +431,7 @@ html.dark{
   --bg:#121316;--c:#1c1d21;--c-high:#26282d;--c-highest:#313339;
   --on:#e3e3e6;--on-var:#b9bcc4;
   --primary:#c6ccd8;--on-primary:#1b1d22;--primary-c:#34373e;--on-primary-c:#eceef3;
-  --err:#ffb4ab;--err-c:#8c1d18;--on-err-c:#ffdad6;--warn-c:#5c4300;--on-warn-c:#ffdea8;
+  --err:#ffb4ab;--warn-c:#5c4300;--on-warn-c:#ffdea8;
   --up:#7fc99a;--up-c:#1f3527;--dn:#ffb4ab;--dn-c:#3f2120;
   --tint-c:#2a2c31;--tint-on:#c7c9cf;
   --inv:#e3e3e6;--on-inv:#1b1b21;--scrim:rgba(0,0,0,.55);
@@ -507,7 +506,7 @@ h1{margin:0;font-size:1.375rem;font-weight:500;line-height:1.25}
 .hol li{display:contents}
 .hol span{color:var(--on-var)}
 
-/* Segmented controls, as on Homepage */
+/* Segmented controls */
 .seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--c);transition:background-color .3s var(--ease)}
 .seg button{height:36px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--on-var);font-size:.85rem;font-weight:500;white-space:nowrap;cursor:pointer;transition:background-color .2s var(--ease),color .2s var(--ease)}
 .seg button[aria-selected="true"]{background:var(--primary-c);color:var(--on-primary-c)}
@@ -528,7 +527,7 @@ h1{margin:0;font-size:1.375rem;font-weight:500;line-height:1.25}
 .grip svg{width:18px;height:18px}
 .dragging{opacity:.5}
 
-/* Lists: Homepage's segmented list */
+/* Lists */
 .list{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}
 .row{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 12px 10px 18px;border-radius:6px;background:var(--c);transition:background-color .2s var(--ease)}
 .row:first-child{border-top-left-radius:24px;border-top-right-radius:24px}
@@ -766,7 +765,7 @@ dn[0].onclick = () => setNight(false);
 dn[1].onclick = () => setNight(true);
 syncDN();
 
-/* Collapsible sections (same storage key as before, so your closed sections stay closed) */
+/* Collapsible sections; which ones are closed is kept in this browser */
 let closed;
 try { closed = new Set(JSON.parse(store.get("closedSecs", "[]"))); } catch (e) { closed = new Set(); }
 document.querySelectorAll(".sec").forEach((s) => {
@@ -838,7 +837,7 @@ function renderWatch(qs) {
   }).join("") : '<li class="empty">Your watchlist is empty. Add a ticker above.</li>';
 }
 
-/* Drag to reorder (cards, market rows, watchlist rows); the order is saved on the server as before */
+/* Drag to reorder (cards, market rows, watchlist rows); the order is saved on the server */
 let dragEl = null;
 function hookDnD() {
   document.querySelectorAll('[draggable="true"]').forEach((el) => {
@@ -868,7 +867,7 @@ function setFoot() {
   const f = $("#foot");
   f.classList.toggle("bad", !ok);
   f.textContent = ok
-    ? "Updated " + new Date().toLocaleTimeString("en-GB") + ". Sources: Yahoo Finance for quotes, charts and news; " + srcs + "; Nager.Date for exchange holidays. Refreshes every minute."
+    ? "Checked " + new Date().toLocaleTimeString("en-GB") + "; prices can be up to 5 minutes old. Sources: Yahoo Finance for quotes, charts and news; " + srcs + "; Nager.Date for exchange holidays. Refreshes every minute."
     : "Couldn't reach FinDash. It retries every minute.";
 }
 const SHORT = { FED: "the Fed", ECB: "the ECB", BOE: "Bank Rate", BOJ: "the BoJ" };
@@ -885,8 +884,10 @@ function sourceLine(banks) {
 
 async function load() {
   let d;
+  const asked = region;
   try { const r = await fetch("/api/summary?region=" + encodeURIComponent(region) + "&spark=" + (view === "cards" ? 1 : 0)); if (!r.ok) throw r.status; d = await r.json(); }
   catch (e) { ok = false; setFoot(); return; }
+  if (asked !== region) return;
   ok = true;
   $("#banks").innerHTML = d.banks.length ? d.banks.map(bankCard).join("") : '<p class="empty">No central banks configured.</p>';
   srcs = sourceLine(d.banks);
@@ -925,7 +926,7 @@ async function loadNews() {
       const href = /^https?:\/\//i.test(i.link) ? i.link : "#";
       return '<li class="row"><div class="tx"><a class="nt" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(i.title) + '</a><div class="nmeta">' +
         (i.t ? '<span class="when">' + esc(when(new Date(i.t))) + "</span>" : "") +
-        (i.syms || [i.sym]).map((t) => '<button type="button" class="tick" data-tick="' + esc(t) + '" title="Open the ' + esc(TICK[t] || t) + ' chart">' + esc(TICK[t] || t) + "</button>").join("") + "</div></div></li>";
+        i.syms.map((t) => '<button type="button" class="tick" data-tick="' + esc(t) + '" title="Open the ' + esc(TICK[t] || t) + ' chart">' + esc(TICK[t] || t) + "</button>").join("") + "</div></div></li>";
     }).join("") : '<li class="empty">No headlines for this region right now.</li>';
   } catch (e) { el.innerHTML = '<li class="empty">Headlines aren&#39;t loading. They retry every minute.</li>'; }
 }
@@ -964,22 +965,21 @@ let cur = { sym: null, range: "1y" }, ch = null, chartData = null, opener = null
 function setRanges() { document.querySelectorAll("#ranges button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.r === cur.range))); }
 async function openChart(sym, range) {
   if (!sym) return;
+  const rng = range || cur.range;
+  if (rng === "custom" && (!$("#df").value || !$("#dt").value)) { $("#stats").innerHTML = '<p class="err">Pick a start and an end date first.</p>'; return; }
   if ($("#panel").hidden) opener = document.activeElement;
-  cur.sym = sym; cur.range = range || cur.range;
+  cur.sym = sym; cur.range = rng;
   $("#panel").hidden = false; document.body.classList.add("modal");
   $("#ptitle").textContent = TICK[sym] || sym; $("#psym").textContent = sym;
   setRanges();
   let u = "/api/chart/" + encodeURIComponent(sym) + "?range=" + cur.range;
-  if (cur.range === "custom") {
-    if (!$("#df").value || !$("#dt").value) { $("#stats").innerHTML = '<p class="err">Pick a start and an end date first.</p>'; return; }
-    u += "&date_from=" + $("#df").value + "&date_to=" + $("#dt").value;
-  }
+  if (rng === "custom") u += "&date_from=" + $("#df").value + "&date_to=" + $("#dt").value;
   $("#cv-wrap").classList.add("loading");
   $("#pclose").focus();
   try {
     const r = await fetch(u); if (!r.ok) throw r.status;
     const d = await r.json();
-    if (sym !== cur.sym) return;
+    if (sym !== cur.sym || rng !== cur.range) return;
     chartData = d;
     $("#ptitle").textContent = d.name || sym;
     const c = d.c || [], move = c.length > 1 ? (c[c.length - 1] / c[0] - 1) * 100 : null;
