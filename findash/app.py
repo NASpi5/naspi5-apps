@@ -1,4 +1,4 @@
-import os, json, sqlite3, time, io, urllib.request, urllib.parse, datetime as dt
+import os, json, sqlite3, time, io, csv, urllib.request, urllib.parse, datetime as dt
 import xml.etree.ElementTree as ET
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, StreamingResponse, JSONResponse
@@ -77,49 +77,6 @@ def quote(sym, spark=False):
     except Exception:
         return {"symbol": sym, "name": sym, "price": None, "chg": None}
 
-def boe_latest():
-    try:
-        import csv, io as _io
-        raw = fetch_raw("https://www.bankofengland.co.uk/boeapps/iadb/fromshowcolumns.asp?csv.x=yes&Datefrom=01/Jan/2015&Dateto=now&SeriesCodes=IUDBEDR&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N", ttl=3600)
-        rows = [r for r in csv.reader(_io.StringIO(raw.decode("utf-8", "ignore"))) if len(r) >= 2]
-        obs = []
-        for r in rows[1:]:
-            try: obs.append((dt.datetime.strptime(r[0].strip(), "%d %b %Y").date().isoformat(), float(r[1])))
-            except Exception: continue
-        if not obs: return None
-        obs.sort(reverse=True)
-        cur, asof = obs[0][1], obs[0][0]
-        prev, changed = None, asof
-        for d, v in obs[1:]:
-            if abs(v - cur) > 1e-9:
-                prev = v; break
-            changed = d
-        bp = round((cur - prev) * 100) if prev is not None else 0
-        return {"rate": cur, "prev": prev, "changed": changed, "bp": bp, "asof": asof}
-    except Exception:
-        return None
-
-def fred_latest(sid):
-    if not FRED_KEY: return None
-    try:
-        d = fetch(f"https://api.stlouisfed.org/fred/series/observations?series_id={sid}&api_key={FRED_KEY}&file_type=json&sort_order=desc&limit=1000", ttl=3600)
-        obs = [o for o in d["observations"] if o["value"] != "."]
-        cur = float(obs[0]["value"]); asof = obs[0]["date"]
-        prev, changed = None, None
-        for o in obs[1:]:
-            v = float(o["value"])
-            if abs(v - cur) > 1e-9:
-                prev = v; break
-            changed = o["date"]
-        bp = round((cur - prev) * 100) if prev is not None else 0
-        return {"rate": cur, "prev": prev, "changed": changed or asof, "bp": bp, "asof": asof}
-    except Exception: return None
-
-# --- findash data (begin) ---
-# Bank of Japan policy rate from the BIS central bank policy rate dataset (WS_CBPOL, daily).
-# FRED has no BoJ policy rate, only the monthly call rate, which is the fallback.
-BIS_ERR = {}
-
 def _moves(obs):
     obs = sorted(obs, reverse=True)
     cur, asof = obs[0][1], obs[0][0]
@@ -131,6 +88,30 @@ def _moves(obs):
     bp = round((cur - prev) * 100) if prev is not None else 0
     return {"rate": cur, "prev": prev, "changed": changed, "bp": bp, "asof": asof}
 
+def boe_latest():
+    try:
+        raw = fetch_raw("https://www.bankofengland.co.uk/boeapps/iadb/fromshowcolumns.asp?csv.x=yes&Datefrom=01/Jan/2015&Dateto=now&SeriesCodes=IUDBEDR&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N", ttl=3600)
+        rows = [r for r in csv.reader(io.StringIO(raw.decode("utf-8", "ignore"))) if len(r) >= 2]
+        obs = []
+        for r in rows[1:]:
+            try: obs.append((dt.datetime.strptime(r[0].strip(), "%d %b %Y").date().isoformat(), float(r[1])))
+            except Exception: continue
+        return _moves(obs) if obs else None
+    except Exception:
+        return None
+
+def fred_latest(sid):
+    if not FRED_KEY: return None
+    try:
+        d = fetch(f"https://api.stlouisfed.org/fred/series/observations?series_id={sid}&api_key={FRED_KEY}&file_type=json&sort_order=desc&limit=1000", ttl=3600)
+        return _moves([(o["date"], float(o["value"])) for o in d["observations"] if o["value"] != "."])
+    except Exception: return None
+
+# --- findash data (begin) ---
+# Bank of Japan policy rate from the BIS central bank policy rate dataset (WS_CBPOL, daily).
+# FRED has no BoJ policy rate, only the monthly call rate, which is the fallback.
+BIS_ERR = {}
+
 def _bis_parse(raw):
     obs = []
     txt = raw.lstrip()
@@ -141,8 +122,7 @@ def _bis_parse(raw):
                 try: obs.append((a["TIME_PERIOD"][:10], float(a["OBS_VALUE"])))
                 except ValueError: pass
         return obs
-    import csv, io as _io
-    for r in csv.DictReader(_io.StringIO(txt)):
+    for r in csv.DictReader(io.StringIO(txt)):
         r = {(k or "").strip().upper(): (v or "").strip() for k, v in r.items()}
         tp, v = r.get("TIME_PERIOD", ""), r.get("OBS_VALUE", "")
         if tp and v and v.lower() != "nan":
