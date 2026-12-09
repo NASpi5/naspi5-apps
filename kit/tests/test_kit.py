@@ -2,6 +2,7 @@
 
 Every test works on an empty temporary KIT_DIR with no ntfy token, so nothing can be sent."""
 import contextlib
+import hashlib
 import http.client
 import importlib.util
 import io
@@ -121,6 +122,13 @@ class EnvFile(Case):
         k = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(k)
         self.assertEqual(k.NTFY_TOPIC, "from-unit")
+
+
+class ServiceWorker(unittest.TestCase):
+    def test_version_is_the_hash_of_the_page(self):
+        """Phones keep the page until sw.js changes, so a page edit without a new VERSION never reaches them."""
+        page = (APP / "www" / "index.html").read_bytes()
+        self.assertIn('const VERSION = "kit-%s";' % hashlib.sha256(page).hexdigest()[:12], (APP / "www" / "sw.js").read_text())
 
 
 if __name__ == "__main__":

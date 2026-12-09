@@ -1,8 +1,9 @@
 /* Kit service worker: keeps the page itself on the phone so the installed app opens with no connection.
    The data isn't cached here: the page saves the last state and any unsent changes in localStorage.
-   VERSION is a hash of the page, written at build time, so a changed page installs a new worker,
-   which swaps the cache and makes open pages reload once they're idle. */
-const VERSION = "kit-52a150fda4e2";
+   VERSION is the first 12 hex digits of index.html's SHA-256, typed in by hand after every change to the
+   page (tests/test_kit.py fails until it matches), so a changed page installs a new worker, which swaps
+   the cache and makes open pages reload once they're idle. */
+const VERSION = "kit-d55262b21e15";
 const SHELL = ["./", "icon.svg", "manifest.webmanifest", "roboto-flex.woff2",
                "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 
