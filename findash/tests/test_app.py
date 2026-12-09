@@ -59,5 +59,43 @@ class DayMove(Case):
         self.assertEqual(cards["spark"], [95, 100, 110])
 
 
+class Holidays(Case):
+    def feeds(self, failing):
+        def fetch(url, ttl=300):
+            cc = url.rsplit("/", 1)[1]
+            if cc in failing:
+                raise OSError("timed out")
+            year = url.rsplit("/", 2)[1]
+            return [{"date": f"{year}-05-05", "name": "Children's Day" if cc == "JP" else "Good Friday", "counties": None}]
+        return fetch
+
+    def test_a_failed_country_feed_is_fetched_again(self):
+        self.app.fetch = self.feeds({"JP"})
+        self.app.refresh_holidays(2031)
+        c = self.app.hol_db()
+        self.assertEqual(c.execute("SELECT COUNT(*) FROM holidays WHERE exchange='TOKYO' AND date LIKE '2031-%'").fetchone()[0], 0)
+        c.close()
+        self.app.fetch = self.feeds(set())
+        self.app._cache.clear()
+        self.app.refresh_holidays(2031)
+        c = self.app.hol_db()
+        got = dict(c.execute("SELECT date,name FROM holidays WHERE exchange='TOKYO'").fetchall())
+        c.close()
+        self.assertEqual(got.get("2031-05-05"), "Children's Day")
+        self.assertEqual(got.get("2031-12-31"), "Year End")
+
+    def test_a_failed_feed_is_not_asked_again_at_once(self):
+        calls = []
+
+        def fetch(url, ttl=300):
+            calls.append(url)
+            raise OSError("timed out")
+        self.app.fetch = fetch
+        self.app.refresh_holidays(2031)
+        n = len(calls)
+        self.app.refresh_holidays(2031)
+        self.assertEqual(len(calls), n)
+
+
 if __name__ == "__main__":
     unittest.main()

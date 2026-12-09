@@ -237,15 +237,19 @@ def hol_db():
 def refresh_holidays(year):
     gf = None  # Good Friday from GB feed, reused for NYSE/Borsa
     feeds = {}
+    now = time.time()
     for ex,(cc,_) in NAGER.items():
         if cc not in feeds:
-            try: feeds[cc] = fetch(f"https://date.nager.at/api/v3/PublicHolidays/{year}/{cc}", ttl=86400)
-            except Exception: feeds[cc] = []
+            url = f"https://date.nager.at/api/v3/PublicHolidays/{year}/{cc}"
+            if now - _cache.get("failed:" + url, 0) < 900: continue  # it failed a moment ago: not on every poll
+            try: feeds[cc] = fetch(url, ttl=86400)
+            except Exception: _cache["failed:" + url] = now
     for h in feeds.get("GB", []):
         if h.get("name") == "Good Friday": gf = h["date"]
     c = hol_db()
     for ex,(cc,allow) in NAGER.items():
-        for h in feeds.get(cc, []):
+        if cc not in feeds: continue  # no rows at all for it, so holidays_for() asks again
+        for h in feeds[cc]:
             nm = h.get("name",""); d = h.get("date","")
             if cc == "GB":
                 cs = h.get("counties")
@@ -283,13 +287,6 @@ def holidays_for(ex):
     c = hol_db()
     rows = dict(c.execute("SELECT date,name FROM holidays WHERE exchange=?", (ex,)).fetchall())
     c.close(); return rows
-
-@app.post("/api/holidays/refresh")
-def force_refresh(year: int = 0):
-    y = year or dt.date.today().year
-    refresh_holidays(y)
-    c = hol_db(); n = c.execute("SELECT COUNT(*) FROM holidays").fetchone()[0]; c.close()
-    return {"ok": True, "year": y, "total_rows": n}
 
 @app.get("/api/markets")
 def markets():
