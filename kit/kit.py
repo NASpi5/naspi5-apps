@@ -149,7 +149,7 @@ def save(d):
 
 
 def as_int(v, what):
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or v != int(v):
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or (isinstance(v, float) and not v.is_integer()):
         raise ValueError(f"{what} must be a whole number")
     return int(v)
 
@@ -171,7 +171,7 @@ def clean(src, base, loc_ids):
             raise ValueError("kind must be count or level")
         it["kind"] = src["kind"]
     if "loc" in src:
-        if src["loc"] not in loc_ids:
+        if not isinstance(src["loc"], str) or src["loc"] not in loc_ids:
             raise ValueError("unknown place")
         it["loc"] = src["loc"]
     if "remind" in src:
@@ -492,8 +492,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if "application/json" not in (self.headers.get("Content-Type") or ""):
             raise PermissionError("JSON only")
         n = int(self.headers.get("Content-Length") or 0)
-        if n > 16384:
-            raise ValueError("too big")
+        if not 0 <= n <= 16384:
+            raise ValueError("Content-Length must be 0 to 16384")
         raw = self.rfile.read(n) if n else b"{}"
         obj = json.loads(raw or b"{}")
         if not isinstance(obj, dict):

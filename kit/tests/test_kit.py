@@ -46,6 +46,31 @@ class Case(unittest.TestCase):
         return r.status, json.loads(r.read())
 
 
+class Validation(Case):
+    def test_a_negative_length_is_refused_without_waiting_for_a_body(self):
+        self.serve()
+        s = socket.create_connection(("127.0.0.1", self.port), timeout=3)
+        self.addCleanup(s.close)
+        s.sendall(b"POST /api/items HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: -1\r\n\r\n")
+        self.assertIn(b" 400 ", s.recv(200).split(b"\r\n")[0])
+
+    def test_a_place_that_is_not_text_is_a_bad_request(self):
+        self.serve()
+        self.assertEqual(self.post("/api/items", {"name": "Towel", "loc": []})[0], 400)
+
+    def test_an_infinite_count_is_a_bad_request(self):
+        self.serve()
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        self.addCleanup(c.close)
+        c.request("POST", "/api/items", '{"name": "Towel", "qty": 1e999}', {"Content-Type": "application/json"})
+        self.assertEqual(c.getresponse().status, 400)
+
+    def test_a_plain_item_is_added(self):
+        self.serve()
+        code, out = self.post("/api/items", {"name": "  Towel ", "qty": 2.0})
+        self.assertEqual((code, out["item"]["name"], out["item"]["qty"]), (201, "Towel", 2))
+
+
 class EnvFile(Case):
     def run_kit(self, *args):
         env = {k: v for k, v in os.environ.items() if k not in SETTINGS}
