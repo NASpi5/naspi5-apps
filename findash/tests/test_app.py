@@ -130,5 +130,13 @@ class Ranges(Case):
         self.assertIn("period1=", self.app.chart_url("X", "custom", "2026-01-01", "2026-02-01"))
 
 
+class Meetings(Case):
+    def test_dates_written_after_start_are_used(self):
+        self.app.fetch = self.app.fetch_raw = lambda *a, **k: (_ for _ in ()).throw(OSError("offline"))
+        (self.dir / "cb-meetings.json").write_text(json.dumps({"banks": {"FED": {"dates": ["2099-01-27"]}}}))
+        fed = next(b for b in self.app.summary("US")["banks"] if b["bank"] == "FED")
+        self.assertEqual(fed["next"], "2099-01-27")
+
+
 if __name__ == "__main__":
     unittest.main()

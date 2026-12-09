@@ -185,16 +185,20 @@ MEETINGS = {
  "BOJ":{"series":"IRSTCI01JPM156N","label":"Bank of Japan (MPM)","dates":["2026-01-23","2026-03-19","2026-04-28","2026-06-16","2026-07-31","2026-09-18","2026-10-30","2026-12-18"]},
 }
 
-try:
-    import json as _j, os as _o
-    _p = "/data/cb-meetings.json"
-    if _o.path.exists(_p):
-        for _k, _v in (_j.load(open(_p)).get("banks") or {}).items():
-            if _v.get("dates"):
-                if _k in MEETINGS: MEETINGS[_k]["dates"] = _v["dates"]
-                else: MEETINGS[_k] = {"series": _v.get("series",""), "label": _v.get("label",_k), "dates": _v["dates"]}
-except Exception:
-    pass
+def meetings():
+    """MEETINGS with the dates from cb-meetings.json beside the database, when that file is there:
+    {"banks": {"FED": {"dates": [...]}}}. Read on every request, so a rewritten file shows without a restart."""
+    out = {k: dict(v) for k, v in MEETINGS.items()}
+    try:
+        with open(os.path.join(os.path.dirname(DB), "cb-meetings.json")) as f:
+            banks = json.load(f).get("banks") or {}
+    except (OSError, ValueError):  # none, or caught halfway through being rewritten: the built-in dates
+        return out
+    for k, v in banks.items():
+        if v.get("dates"):
+            out[k] = {"series": v.get("series", ""), "label": v.get("label", k), **out.get(k, {}), "dates": v["dates"]}
+    return out
+
 REGIONS = {
  "US":       ["^GSPC","^DJI","^IXIC","^RUT","^VIX"],
  "Europe":   ["^STOXX50E","^FTSE","^GDAXI","^FCHI","FTSEMIB.MI","^IBEX"],
@@ -316,7 +320,7 @@ def markets():
 @app.get("/api/summary")
 def summary(region: str = "US", spark: int = 0):
     today = dt.date.today(); banks = []
-    for k,v in MEETINGS.items():
+    for k,v in meetings().items():
         nxt = next((d for d in v["dates"] if dt.date.fromisoformat(d) >= today), None)
         latest, ann = bank_latest(k, v, today)
         banks.append({"bank":k,"label":v["label"],"next":nxt,"days":(dt.date.fromisoformat(nxt)-today).days if nxt else None,"latest":latest,"announced":ann})

@@ -27,4 +27,6 @@ It answers on `127.0.0.1:8088`: put it behind a reverse proxy or Tailscale Serve
 - Public holidays: [Nager.Date](https://date.nager.at/), plus a short list kept in the code.
 - Charts are drawn with a library loaded from cdn.jsdelivr.net.
 
-Meeting dates for the central banks are kept in the code (`MEETINGS`) and need updating each year.
+Meeting dates for the central banks are kept in the code (`MEETINGS`) and need updating each year, or
+put them in `data/cb-meetings.json` (`{"banks": {"FED": {"dates": ["2027-01-27", ...]}}}`), which is read
+on every request and wins over the code.
