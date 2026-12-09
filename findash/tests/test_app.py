@@ -48,5 +48,16 @@ class Rates(Case):
                          {"rate": 3.75, "prev": 4.0, "changed": "2026-01-02", "bp": -25, "asof": "2026-01-05"})
 
 
+class DayMove(Case):
+    def test_cards_and_list_show_the_same_move(self):
+        def fetch(url, ttl=300):  # the 5-day chart's "previous close" is the close before the first of the five days
+            return chart(90.0, 110.0, [95, 100, 110]) if "range=5d" in url else chart(100.0, 110.0, [105, 110])
+        self.app.fetch = fetch
+        plain, cards = self.app.quote("X"), self.app.quote("X", spark=True)
+        self.assertEqual(plain["chg"], 10.0)
+        self.assertEqual(cards["chg"], 10.0)
+        self.assertEqual(cards["spark"], [95, 100, 110])
+
+
 if __name__ == "__main__":
     unittest.main()

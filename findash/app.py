@@ -65,14 +65,11 @@ def beta(sym):
 
 def quote(sym, spark=False):
     try:
-        if spark:
-            m, pts = series(sym, "1w")
-        else:
-            m, pts = series(sym, "1d")
+        m, _ = series(sym, "1d")  # the day's move in both views: a longer chart's "previous close" is older
         px, prev = m.get("regularMarketPrice"), m.get("chartPreviousClose") or m.get("previousClose")
         chg = (px-prev)/prev*100 if px and prev else None
         q = {"symbol": sym, "name": m.get("shortName", sym), "price": px, "chg": round(chg,2) if chg is not None else None}
-        if spark: q["spark"] = [p[1] for p in pts][-60:]
+        if spark: q["spark"] = [p[1] for p in series(sym, "1w")[1]][-60:]
         return q
     except Exception:
         return {"symbol": sym, "name": sym, "price": None, "chg": None}
