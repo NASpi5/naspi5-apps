@@ -1,5 +1,5 @@
 [Unit]
-Description=Kit: gym bag and locker tracker (page on 127.0.0.1:8330)
+Description=Kit: gym bag and locker tracker (page on KIT_HOST:KIT_PORT)
 After=network-online.target
 Wants=network-online.target
 
