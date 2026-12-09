@@ -44,6 +44,7 @@ jobs:
           VERSION="$(sed -n 's/.*VERSION = "\(.*\)".*/\1/p' kit/android/src/com/naspi5/kit/BuildInfo.java)"
           TAG="$GITHUB_REF_NAME"
           case "$TAG" in kit-v*) ;; *) TAG="kit-v$VERSION" ;; esac
+          [ "$TAG" = "kit-v$VERSION" ] || { echo "::error::tag $TAG, but BuildInfo.VERSION is $VERSION"; exit 1; }
           gh release create "$TAG" kit/android/out/*.apk kit/android/out/*.sha256 --target "$GITHUB_SHA" \
             --title "Kit Android app ${TAG#kit-v}" \
             --notes "Android app for your self-hosted Kit page. Install the APK, then enter the address you open Kit at."

@@ -40,5 +40,5 @@ fi
 "$BT/apksigner" sign --ks build/release.jks --ks-key-alias kit --ks-pass "pass:$PASS" --key-pass "pass:$PASS" \
   --out "out/kit-$VERSION_NAME.apk" build/aligned.apk
 "$BT/apksigner" verify --print-certs "out/kit-$VERSION_NAME.apk"
-"$BT/aapt2" dump badging "out/kit-$VERSION_NAME.apk" | head -3
+"$BT/aapt2" dump badging "out/kit-$VERSION_NAME.apk" | sed -n 1,3p
 sha256sum "out/kit-$VERSION_NAME.apk" | tee "out/kit-$VERSION_NAME.apk.sha256"
