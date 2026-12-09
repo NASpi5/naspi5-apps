@@ -1,4 +1,4 @@
-import os, json, sqlite3, time, io, csv, urllib.request, urllib.parse, datetime as dt
+import os, json, sqlite3, time, io, csv, logging, urllib.request, urllib.parse, datetime as dt
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from fastapi import FastAPI, HTTPException
@@ -10,6 +10,13 @@ DB = os.environ.get("DB_PATH", "/data/findash.db")
 FRED_KEY = os.environ.get("FRED_API_KEY", "")
 UA = {"User-Agent": "Mozilla/5.0"}
 _cache = {}
+log = logging.getLogger("uvicorn.error")
+_warned = {}
+
+def warn(where, e):
+    """A log line when a source starts failing or fails differently, not one per poll."""
+    if _warned.get(where) != repr(e):
+        _warned[where] = repr(e); log.warning("%s: %r", where, e)
 
 def db():
     return sqlite3.connect(DB)
@@ -66,8 +73,8 @@ def beta(sym):
         cov = sum((ra[i]-ma)*(rb[i]-mb) for i in range(n))/n
         var = sum((x-mb)**2 for x in rb)/n
         return round(cov/var, 2) if var else None
-    except Exception:
-        return None
+    except Exception as e:
+        warn("beta " + sym, e); return None
 
 def quote(sym, spark=False):
     try:
@@ -77,7 +84,8 @@ def quote(sym, spark=False):
         q = {"symbol": sym, "name": m.get("shortName", sym), "price": px, "chg": round(chg,2) if chg is not None else None}
         if spark: q["spark"] = [p[1] for p in series(sym, "1w")[1]][-60:]
         return q
-    except Exception:
+    except Exception as e:
+        warn("quote " + sym, e)
         return {"symbol": sym, "name": sym, "price": None, "chg": None}
 
 def _moves(obs):
@@ -100,15 +108,17 @@ def boe_latest():
             try: obs.append((dt.datetime.strptime(r[0].strip(), "%d %b %Y").date().isoformat(), float(r[1])))
             except Exception: continue
         return _moves(obs) if obs else None
-    except Exception:
-        return None
+    except Exception as e:
+        warn("Bank of England", e); return None
 
 def fred_latest(sid):
-    if not FRED_KEY: return None
+    if not FRED_KEY:
+        warn("FRED", "FRED_API_KEY is not set"); return None
     try:
         d = fetch(f"https://api.stlouisfed.org/fred/series/observations?series_id={sid}&api_key={FRED_KEY}&file_type=json&sort_order=desc&limit=1000", ttl=3600)
         return _moves([(o["date"], float(o["value"])) for o in d["observations"] if o["value"] != "."])
-    except Exception: return None
+    except Exception as e:
+        warn("FRED " + sid, e); return None
 
 # Bank of Japan policy rate from the BIS central bank policy rate dataset (WS_CBPOL, daily).
 # FRED has no BoJ policy rate, only the monthly call rate, which is the fallback.
@@ -146,7 +156,7 @@ def bis_latest(area):
         else:
             BIS_ERR[area] = "no observations"
     except Exception as e:
-        BIS_ERR[area] = str(e)[:120]
+        warn("BIS " + area, e); BIS_ERR[area] = str(e)[:120]
     _cache[k] = (now + (21600 if res else 900), res)
     return res
 
@@ -248,7 +258,8 @@ def refresh_holidays(year):
             url = f"https://date.nager.at/api/v3/PublicHolidays/{year}/{cc}"
             if now - _cache.get("failed:" + url, 0) < 900: continue  # it failed a moment ago: not on every poll
             try: feeds[cc] = fetch(url, ttl=86400)
-            except Exception: _cache["failed:" + url] = now
+            except Exception as e:
+                warn("holidays " + cc, e); _cache["failed:" + url] = now
     for h in feeds.get("GB", []):
         if h.get("name") == "Good Friday": gf = h["date"]
     c = db()
@@ -337,8 +348,8 @@ def news(region: str = "US"):
             for it in root.iter("item"):
                 t = it.findtext("title"); l = it.findtext("link"); p = it.findtext("pubDate") or ""
                 if t and l: items.append({"title": t, "link": l, "pub": p, "sym": sym})
-        except Exception:
-            continue
+        except Exception as e:
+            warn("news " + sym, e)
     merged = {}
     for i in items:
         if i["title"] in merged: merged[i["title"]]["syms"].append(i["sym"])

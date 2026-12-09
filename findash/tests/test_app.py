@@ -130,6 +130,19 @@ class Ranges(Case):
         self.assertIn("period1=", self.app.chart_url("X", "custom", "2026-01-01", "2026-02-01"))
 
 
+class Failures(Case):
+    def test_a_failing_source_is_logged_once_per_kind_of_failure(self):
+        def down(url, ttl=300):
+            raise OSError("timed out")
+        self.app.fetch = down
+        with self.assertLogs("uvicorn.error", "WARNING") as logs:
+            self.assertEqual(self.app.quote("X")["price"], None)
+            self.app.quote("X")
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn("quote X", logs.output[0])
+        self.assertIn("timed out", logs.output[0])
+
+
 class Meetings(Case):
     def test_dates_written_after_start_are_used(self):
         self.app.fetch = self.app.fetch_raw = lambda *a, **k: (_ for _ in ()).throw(OSError("offline"))
