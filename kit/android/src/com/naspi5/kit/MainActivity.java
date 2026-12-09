@@ -55,7 +55,6 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
-        s.setUserAgentString(s.getUserAgentString() + " KitApp/" + BuildInfo.VERSION);
 
         web.addJavascriptInterface(new Bridge(), "KitApp");
         web.setWebViewClient(new Client());
@@ -112,8 +111,7 @@ public class MainActivity extends Activity {
     }
 
     private String serverUrl() {
-        String u = prefs().getString(KEY_URL, "");
-        return u == null ? "" : u;
+        return prefs().getString(KEY_URL, "");
     }
 
     /** "myserver.tailnet.ts.net:10020" -> "https://myserver.tailnet.ts.net:10020"; null if unusable. */
