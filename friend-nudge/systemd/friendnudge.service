@@ -1,7 +1,12 @@
 [Unit]
 Description=Friend Nudge weekend ntfy
+# a failed send is tried again every half hour, six times at most
+StartLimitIntervalSec=6h
+StartLimitBurst=6
 
 [Service]
 Type=oneshot
 User=friendnudge
 ExecStart=/usr/bin/python3 /opt/friend-nudge/friendnudge.py send
+Restart=on-failure
+RestartSec=30min
