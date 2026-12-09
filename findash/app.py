@@ -2,7 +2,7 @@ import os, json, sqlite3, time, io, csv, urllib.request, urllib.parse, datetime 
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse, StreamingResponse, JSONResponse
+from fastapi.responses import HTMLResponse, StreamingResponse, JSONResponse, FileResponse
 from pydantic import BaseModel
 
 app = FastAPI()
@@ -12,10 +12,13 @@ UA = {"User-Agent": "Mozilla/5.0"}
 _cache = {}
 
 def db():
-    c = sqlite3.connect(DB)
-    c.execute("CREATE TABLE IF NOT EXISTS watchlist (symbol TEXT PRIMARY KEY, label TEXT)")
-    c.execute("CREATE TABLE IF NOT EXISTS prefs (key TEXT PRIMARY KEY, value TEXT)")
-    return c
+    return sqlite3.connect(DB)
+
+with db() as _c:
+    _c.execute("CREATE TABLE IF NOT EXISTS watchlist (symbol TEXT PRIMARY KEY, label TEXT)")
+    _c.execute("CREATE TABLE IF NOT EXISTS prefs (key TEXT PRIMARY KEY, value TEXT)")
+    _c.execute("CREATE TABLE IF NOT EXISTS holidays (exchange TEXT, date TEXT, name TEXT, source TEXT, PRIMARY KEY(exchange,date))")
+_c.close()
 
 def get_order(kind, default):
     c = db(); r = c.execute("SELECT value FROM prefs WHERE key=?", (kind,)).fetchone(); c.close()
@@ -107,7 +110,6 @@ def fred_latest(sid):
         return _moves([(o["date"], float(o["value"])) for o in d["observations"] if o["value"] != "."])
     except Exception: return None
 
-# --- findash data (begin) ---
 # Bank of Japan policy rate from the BIS central bank policy rate dataset (WS_CBPOL, daily).
 # FRED has no BoJ policy rate, only the monthly call rate, which is the fallback.
 BIS_ERR = {}
@@ -171,7 +173,6 @@ def bank_latest(k, v, today):
         if caught_up or today > eff + dt.timedelta(days=14):
             ann = None
     return latest, ann
-# --- findash data (end) ---
 
 # Announced decisions not yet in force / not yet in FRED — shown until the live feed matches, then auto-hidden.
 ANNOUNCED = {
@@ -218,7 +219,7 @@ EXCHANGES = {
  "TOKYO": {"tz":"Asia/Tokyo","open":"09:00","close":"15:30","lunch":("11:30","12:30")},
  "HKEX":  {"tz":"Asia/Hong_Kong","open":"09:30","close":"16:00","lunch":("12:00","13:00")},
 }
-# Manual overrides/additions — always win over auto-fetched (half-day handling, corrections)
+# Manual overrides/additions — always win over auto-fetched. A day listed here is closed all day.
 HOLIDAYS_MANUAL = {
  "NYSE": {"2026-01-01":"New Year","2026-01-19":"MLK Day","2026-02-16":"Presidents Day","2026-04-03":"Good Friday","2026-05-25":"Memorial Day","2026-06-19":"Juneteenth","2026-07-03":"Independence Day (obs)","2026-09-07":"Labor Day","2026-11-26":"Thanksgiving","2026-12-25":"Christmas"},
  "LSE": {"2026-01-01":"New Year","2026-04-03":"Good Friday","2026-04-06":"Easter Monday","2026-05-04":"Early May Bank Holiday","2026-05-25":"Spring Bank Holiday","2026-08-31":"Summer Bank Holiday","2026-12-25":"Christmas","2026-12-28":"Boxing Day (obs)"},
@@ -238,9 +239,6 @@ NAGER = {
  "HKEX":  ("HK", None),
 }
 
-def hol_db():
-    c = db(); c.execute("CREATE TABLE IF NOT EXISTS holidays (exchange TEXT, date TEXT, name TEXT, source TEXT, PRIMARY KEY(exchange,date))"); return c
-
 def refresh_holidays(year):
     gf = None  # Good Friday from GB feed, reused for NYSE/Borsa
     feeds = {}
@@ -253,7 +251,7 @@ def refresh_holidays(year):
             except Exception: _cache["failed:" + url] = now
     for h in feeds.get("GB", []):
         if h.get("name") == "Good Friday": gf = h["date"]
-    c = hol_db()
+    c = db()
     for ex,(cc,allow) in NAGER.items():
         if cc not in feeds: continue  # no rows at all for it, so holidays_for() asks again
         for h in feeds[cc]:
@@ -280,18 +278,16 @@ def refresh_holidays(year):
 
 def holidays_for(ex):
     y = dt.date.today().year
-    c = hol_db()
-    have = c.execute("SELECT COUNT(*) FROM holidays WHERE exchange=? AND date LIKE ?", (ex, f"{y}-%")).fetchone()[0]
+    count = "SELECT COUNT(*) FROM holidays WHERE exchange=? AND date LIKE ?"
+    c = db()
+    have = c.execute(count, (ex, f"{y}-%")).fetchone()[0]
+    nxt = c.execute(count, (ex, f"{y+1}-%")).fetchone()[0]
     c.close()
     if have == 0: refresh_holidays(y)
-    if dt.date.today().month >= 10:
-        c = hol_db()
-        nxt = c.execute("SELECT COUNT(*) FROM holidays WHERE exchange=? AND date LIKE ?", (ex, f"{y+1}-%")).fetchone()[0]
-        c.close()
-        if nxt == 0:
-            try: refresh_holidays(y+1)
-            except Exception: pass
-    c = hol_db()
+    if nxt == 0 and dt.date.today().month >= 10:
+        try: refresh_holidays(y+1)
+        except Exception: pass
+    c = db()
     rows = dict(c.execute("SELECT date,name FROM holidays WHERE exchange=?", (ex,)).fetchall())
     c.close(); return rows
 
@@ -313,7 +309,7 @@ def markets():
             if l1 <= now < l2: is_open = False; hol = "Lunch break"
         out.append({"name":name,"open":is_open,"local":now.strftime("%H:%M"),
                     "hours":ex["open"]+"–"+ex["close"]+(f" (lunch {ex['lunch'][0]}–{ex['lunch'][1]})" if ex["lunch"] else ""),
-                    "tz":ex["tz"],"reason":hol or ("Weekend" if weekend and not hol else None),
+                    "tz":ex["tz"],"reason":hol or ("Weekend" if weekend else None),
                     "holidays":[f"{d}: {n}" for d,n in sorted(H.items()) if d >= today][:6]})
     return {"markets": out}
 
@@ -394,7 +390,6 @@ def add(sym: str):
 def rm(sym: str):
     c = db(); c.execute("DELETE FROM watchlist WHERE symbol=?",(sym.upper(),)); c.commit(); c.close(); return {"ok":True}
 
-# --- findash ui (begin) ---
 HTML = r"""<!doctype html>
 <html lang="en">
 <head>
@@ -1064,16 +1059,13 @@ refreshAll();
 </script>
 </body>
 </html>"""
-# --- findash ui (end) ---
 
 @app.get("/", response_class=HTMLResponse)
 def home(): return HTML
 
-@app.get("/font/roboto-flex.woff2")  # findash-ui
+@app.get("/font/roboto-flex.woff2")
 def font():
-    from fastapi import Response
     p = os.path.join(os.path.dirname(DB), "roboto-flex.woff2")
     if not os.path.exists(p):
         return JSONResponse({"error": "font not installed"}, status_code=404)
-    with open(p, "rb") as f:
-        return Response(f.read(), media_type="font/woff2", headers={"Cache-Control": "public, max-age=2592000"})
+    return FileResponse(p, media_type="font/woff2", headers={"Cache-Control": "public, max-age=2592000"})

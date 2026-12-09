@@ -14,6 +14,9 @@ mkdir -p data
 docker compose up -d --build
 ```
 
+Optional: put `roboto-flex.woff2` (Roboto Flex, SIL Open Font License) in `data/` and the page uses it;
+without it the request for the font answers 404 and the system font is used.
+
 It answers on `127.0.0.1:8088`: put it behind a reverse proxy or Tailscale Serve to open it elsewhere.
 
 ## Where the numbers come from
