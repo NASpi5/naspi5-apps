@@ -85,6 +85,7 @@ CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 
        "img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; "
        "frame-ancestors 'self'; base-uri 'none'; form-action 'none'")
 ID_RE = re.compile(r"^[a-f0-9]{8}$")
+PLACE_ID = "[a-z0-9]{1,16}"
 PIN_RE = re.compile(r"^[0-9]{1,16}$")
 LOCKERS_MAX = 40  # code-only lockers (the gym ones you add and remove)
 OP_RE = re.compile(r"^[a-f0-9]{8,32}$")
@@ -132,22 +133,26 @@ def remember(d, op):
         d["ops"] = (d["ops"] + [op])[-OPS_KEPT:]
 
 
-def save(d):
-    d["rev"] = int(d.get("rev", 0)) + 1
+def write_json(path, obj):
     os.makedirs(DATA_DIR, exist_ok=True)
     fd, tmp = tempfile.mkstemp(prefix=".kit-", suffix=".json", dir=DATA_DIR)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(d, f, ensure_ascii=False, indent=1)
+            json.dump(obj, f, ensure_ascii=False, indent=1)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp, DATA)
+        os.replace(tmp, path)
     except BaseException:
         try:
             os.unlink(tmp)
         except OSError:
             pass
         raise
+
+
+def save(d):
+    d["rev"] = int(d.get("rev", 0)) + 1
+    write_json(DATA, d)
 
 
 def as_int(v, what):
@@ -160,14 +165,9 @@ def clean(src, base, loc_ids):
     """Merge the allowed fields of src into a copy of base, validate, clamp."""
     it = dict(base)
     if "name" in src:
-        name = " ".join(str(src["name"]).split())[:48]
-        if not name:
-            raise ValueError("name is empty")
-        it["name"] = name
+        it["name"] = text(src["name"], 48, "name")
     if "icon" in src:
-        if not isinstance(src["icon"], str) or not ICON_RE.match(src["icon"]):
-            raise ValueError("bad icon")
-        it["icon"] = src["icon"]
+        it["icon"] = icon(src["icon"])
     if "kind" in src:
         if src["kind"] not in ("count", "level"):
             raise ValueError("kind must be count or level")
@@ -229,6 +229,12 @@ def text(v, limit, what):
     return v
 
 
+def icon(v):
+    if not isinstance(v, str) or not ICON_RE.match(v):
+        raise ValueError("bad icon")
+    return v
+
+
 def short_of(name):
     """The card name: 'Work locker 1' shows as 'Locker 1', anything else as it is."""
     return (re.sub(r"\s+locker$", "", name, flags=re.I).strip() or name)[:24]
@@ -256,9 +262,7 @@ def clean_place(src, base):
     if "short" in src:
         pl["short"] = text(src["short"], 24, "short name")
     if "icon" in src:
-        if not isinstance(src["icon"], str) or not ICON_RE.match(src["icon"]):
-            raise ValueError("bad icon")
-        pl["icon"] = src["icon"]
+        pl["icon"] = icon(src["icon"])
     if "tone" in src:
         pl["tone"] = as_int(src["tone"], "tone")
         if not 0 <= pl["tone"] <= 7:
@@ -387,11 +391,7 @@ def build_reminder(d):
 def log_remind(entry):
     entry["at"] = datetime.datetime.now(TZ).isoformat(timespec="seconds")
     try:
-        os.makedirs(DATA_DIR, exist_ok=True)
-        fd, tmp = tempfile.mkstemp(prefix=".remind-", dir=DATA_DIR)
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(entry, f, ensure_ascii=False)
-        os.replace(tmp, REMIND_LOG)
+        write_json(REMIND_LOG, entry)
     except OSError as e:
         print(f"couldn't write {REMIND_LOG}: {e}", file=sys.stderr)
 
@@ -543,7 +543,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         d = load()
         loc_ids = {loc["id"] for loc in d["locations"]}
         now = int(time.time() * 1000)
-        m = re.fullmatch(r"/api/(items|lockers|places)(?:/([a-z0-9]{1,16}))?", p)
+        m = re.fullmatch(rf"/api/(items|lockers|places)(?:/({PLACE_ID}))?", p)
         if not m:
             return 404, {"error": "not found"}
         coll, oid = m.groups()
@@ -574,7 +574,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if "name" not in new:
                 raise ValueError("name is empty")
             used = {x["id"] for x in lst}
-            fits = re.fullmatch(r"[a-z0-9]{1,16}", rid) if coll == "places" and isinstance(rid, str) else \
+            fits = re.fullmatch(PLACE_ID, rid) if coll == "places" and isinstance(rid, str) else \
                 isinstance(rid, str) and ID_RE.match(rid)
             new["id"] = rid if fits and rid not in used else secrets.token_hex(4)
             new["created"] = created if isinstance(created, int) and not isinstance(created, bool) else now

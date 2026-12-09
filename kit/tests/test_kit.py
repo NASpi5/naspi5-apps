@@ -65,6 +65,11 @@ class Validation(Case):
         c.request("POST", "/api/items", '{"name": "Towel", "qty": 1e999}', {"Content-Type": "application/json"})
         self.assertEqual(c.getresponse().status, 400)
 
+    def test_a_name_that_is_not_text_is_a_bad_request(self):
+        self.serve()
+        self.assertEqual(self.post("/api/items", {"name": 12})[0], 400)
+        self.assertEqual(self.post("/api/items", {"name": None})[0], 400)
+
     def test_a_plain_item_is_added(self):
         self.serve()
         code, out = self.post("/api/items", {"name": "  Towel ", "qty": 2.0})
@@ -82,6 +87,15 @@ class DamagedData(Case):
         self.assertEqual(code, 500)
         self.assertIn("kit.json", err.getvalue())
         self.assertEqual(Path(self.kit.DATA).read_text(encoding="utf-8"), '{"items": [')
+
+
+class RemindLog(Case):
+    def test_a_failed_write_leaves_no_temporary_file(self):
+        os.makedirs(self.kit.DATA_DIR)
+        os.mkdir(self.kit.REMIND_LOG)  # a folder in its place: the final rename cannot succeed
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.kit.log_remind({"ok": True})
+        self.assertEqual(os.listdir(self.kit.DATA_DIR), ["remind.json"])
 
 
 class EnvFile(Case):
