@@ -72,7 +72,6 @@ PLACE_GROUPS = ("main", "luggage")  # luggage is a packing list: nothing in it i
 PLACES_MAX = 24
 STATIC = {
     "/": ("index.html", "text/html; charset=utf-8", "no-cache"),
-    "/index.html": ("index.html", "text/html; charset=utf-8", "no-cache"),
     "/icon.svg": ("icon.svg", "image/svg+xml", "public, max-age=86400"),
     "/apple-touch-icon.png": ("apple-touch-icon.png", "image/png", "public, max-age=86400"),
     "/icon-192.png": ("icon-192.png", "image/png", "public, max-age=86400"),
@@ -292,12 +291,11 @@ def status(it):
 
 
 TILE_ROWS = 3  # places on the Homepage tile: the gym bag and the two lockers, a box each
-TILE_CHARS = 32  # what fits on one row of a list
 BOX_CHARS = 30  # what fits on one line of a place box when the Kit tile has the whole row
 FINE_TEXT, EMPTY_TEXT = "All good", "Nothing tracked"  # custom.js colours the place cards by these
 
 
-def low_text(low, limit=TILE_CHARS):
+def low_text(low, limit):
     """'Towel, Toothpaste +2': as many low items as fit in limit characters, out of stock first."""
     names = [it["name"] for it in low]
     more = lambda n: f" +{len(names) - n}" if n < len(names) else ""
@@ -317,34 +315,27 @@ def low_text(low, limit=TILE_CHARS):
 
 
 def summary(d):
-    """Read-only view for Homepage: counts, the low list, and per place what's low there or that it's
-    fine, as list rows (tile) and as short box texts (boxes, by place id). Anyone on the LAN can read
-    this, so it's built from items and place names only: no lockers, no PINs."""
-    places = {loc["id"]: (i, loc.get("short") or loc["name"]) for i, loc in enumerate(d["locations"])}
-    order = lambda it: (it.get("qty", 0) > 0, places.get(it["loc"], (99, ""))[0], it["name"].lower())
+    """Read-only view for Homepage: counts, and per place what's low there or that it's fine, as short
+    box texts (boxes, by place id). Anyone on the LAN can read this, so it's built from items and place
+    names only: no lockers, no PINs."""
+    order = lambda it: (it.get("qty", 0) > 0, it["name"].lower())
     lug = packing(d)  # luggage is a packing list: not counted, never low
     stock = [it for it in d["items"] if it["loc"] not in lug]
     low = sorted((it for it in stock if is_low(it)), key=order)
-    rows, boxes = [], {}
+    boxes = {}
     for loc in [x for x in d["locations"] if x["id"] not in lug][:TILE_ROWS]:
         here = [it for it in stock if it["loc"] == loc["id"]]
         mine = [it for it in low if it["loc"] == loc["id"]]
-        fine = FINE_TEXT if here else EMPTY_TEXT
-        rows.append({"id": loc["id"], "name": loc.get("short") or loc["name"], "icon": loc.get("icon", "locker"),
-                     "detail": low_text(mine) if mine else fine})
-        boxes[loc["id"]] = low_text(mine, BOX_CHARS) if mine else fine
-    where = lambda it: places.get(it["loc"], (99, "?"))[1]
-    return {"low": len(low), "items": len(stock), "tile": rows, "boxes": boxes,
-            "list": [{"name": it["name"], "place": where(it), "status": status(it)} for it in low]}
+        boxes[loc["id"]] = low_text(mine, BOX_CHARS) if mine else FINE_TEXT if here else EMPTY_TEXT
+    return {"low": len(low), "items": len(stock), "boxes": boxes}
 
 
-def low_rows(d, bell_only=True):
+def low_rows(d):
     rows, lug = [], packing(d)
     for loc in d["locations"]:
         if loc["id"] in lug:
             continue
-        its = [it for it in d["items"] if it["loc"] == loc["id"] and is_low(it)
-               and (it.get("remind") or not bell_only)]
+        its = [it for it in d["items"] if it["loc"] == loc["id"] and is_low(it) and it.get("remind")]
         if its:
             rows.append((loc, sorted(its, key=lambda i: i["name"].lower())))
     return rows
@@ -552,12 +543,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if op and op in d["ops"]:
             rid = oid or body.get("id")
             cur = next((x for x in lst if x["id"] == rid), None)
-            return 200, {key: None if method == "DELETE" else cur, "rev": d["rev"], "replay": True}
+            return 200, {key: None if method == "DELETE" else cur, "rev": d["rev"]}
         if method == "POST" and oid is None:
             rid, created = body.get("id"), body.get("created")  # the phone picks both, so a resend is recognisable
             same = next((x for x in lst if x["id"] == rid), None) if isinstance(rid, str) else None
             if same is not None and created is not None and same.get("created") == created:
-                return 200, {key: same, "rev": d["rev"], "replay": True}
+                return 200, {key: same, "rev": d["rev"]}
             if coll == "items":
                 base = {"kind": "count", "qty": 1, "min": 0, "remind": False, "icon": "package",
                         "loc": d["locations"][0]["id"]}
@@ -578,7 +569,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 isinstance(rid, str) and ID_RE.match(rid)
             new["id"] = rid if fits and rid not in used else secrets.token_hex(4)
             new["created"] = created if isinstance(created, int) and not isinstance(created, bool) else now
-            new["updated"] = now
             at = body.get("at")
             if coll == "places" and isinstance(at, int) and not isinstance(at, bool):
                 lst.insert(max(0, min(len(lst), at)), new)  # an undone delete goes back where it was
@@ -610,7 +600,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
             lst[idx] = cur
         else:
             cur = clean(body, lst[idx], loc_ids) if coll == "items" else clean_locker(body, lst[idx])
-            cur["updated"] = now
             lst[idx] = cur
         remember(d, op)
         save(d)
