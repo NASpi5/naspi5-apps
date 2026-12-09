@@ -1,7 +1,7 @@
 import os, json, sqlite3, time, io, csv, urllib.request, urllib.parse, datetime as dt
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, StreamingResponse, JSONResponse
 from pydantic import BaseModel
 
@@ -38,10 +38,12 @@ RANGES = {"1d":("1d","5m"),"1w":("5d","30m"),"1m":("1mo","1d"),"1y":("1y","1d"),
 
 def chart_url(sym, rng, f=None, t=None):
     q = urllib.parse.quote(sym)
-    if rng == "custom" and f and t:
+    if rng not in RANGES and not (rng == "custom" and f and t):
+        raise HTTPException(400, "unknown range, or custom without both dates")
+    if rng == "custom":
         p1 = int(dt.datetime.fromisoformat(f).timestamp()); p2 = int(dt.datetime.fromisoformat(t).timestamp()) + 86400
         return f"https://query1.finance.yahoo.com/v8/finance/chart/{q}?period1={p1}&period2={p2}&interval=1d"
-    r, i = RANGES.get(rng, ("1y","1d"))
+    r, i = RANGES[rng]
     return f"https://query1.finance.yahoo.com/v8/finance/chart/{q}?range={r}&interval={i}"
 
 def series(sym, rng, f=None, t=None):

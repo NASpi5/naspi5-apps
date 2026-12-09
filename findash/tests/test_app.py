@@ -115,5 +115,20 @@ class News(Case):
         self.assertEqual(titles[1:3], ["T12", "T11"])
 
 
+class Ranges(Case):
+    def test_an_unknown_range_is_refused(self):
+        with self.assertRaises(self.app.HTTPException) as e:
+            self.app.chart_url("X", "2y")
+        self.assertEqual(e.exception.status_code, 400)
+
+    def test_custom_without_both_dates_is_refused(self):
+        with self.assertRaises(self.app.HTTPException):
+            self.app.chart_url("X", "custom", "2026-01-01", None)
+
+    def test_known_ranges_still_work(self):
+        self.assertIn("range=1y&interval=1d", self.app.chart_url("X", "1y"))
+        self.assertIn("period1=", self.app.chart_url("X", "custom", "2026-01-01", "2026-02-01"))
+
+
 if __name__ == "__main__":
     unittest.main()
