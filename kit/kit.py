@@ -235,7 +235,7 @@ def icon(v):
 
 
 def short_of(name):
-    """The card name: 'Work locker 1' shows as 'Locker 1', anything else as it is."""
+    """The card name: 'Staff room locker' shows as 'Staff room', anything else as it is."""
     return (re.sub(r"\s+locker$", "", name, flags=re.I).strip() or name)[:24]
 
 
@@ -397,9 +397,7 @@ def read_remind_log():
 
 def send_reminder(manual):
     """Returns (ok, count, text). Manual sends confirm delivery even when nothing is low."""
-    with LOCK:
-        d = load()
-    built = build_reminder(d)
+    built = build_reminder(load())
     if built is None and not manual:
         log_remind({"ok": True, "sent": 0, "how": "scheduled", "note": "nothing low"})
         return True, 0, "nothing low, nothing sent"
@@ -433,10 +431,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         pass  # no access log; errors still reach the journal
 
     def local(self):
-        try:
-            return ipaddress.ip_address(self.client_address[0].split("%")[0]).is_loopback
-        except ValueError:
-            return False
+        return ipaddress.ip_address(self.client_address[0]).is_loopback
 
     def send(self, code, body, ctype, cache="no-store"):
         self.send_response(code)
@@ -463,15 +458,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         p = self.path_only()
         if p == "/api/summary":  # read-only, the one thing allowed off-loopback (Homepage tile)
-            with LOCK:
-                d = load()
-            return self.json(200, summary(d))
+            return self.json(200, summary(load()))
         if not self.local():
             return self.json(403, {"error": "loopback only"})
         if p == "/api/state":
-            with LOCK:
-                st = state()
-            return self.json(200, st)
+            return self.json(200, state())
         if p in STATIC:
             name, ctype, cache = STATIC[p]
             try:
@@ -515,9 +506,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     return self.json(429, {"error": "just sent one, give it a few seconds"})
                 _last_manual[0] = time.monotonic()
                 ok, n, text = send_reminder(manual=True)
-                with LOCK:
-                    last = read_remind_log()
-                return self.json(200 if ok else 502, {"ok": ok, "sent": n, "text": text, "last": last})
+                return self.json(200 if ok else 502, {"ok": ok, "sent": n, "text": text, "last": read_remind_log()})
             with LOCK:
                 code, out = self.apply(method, p, body, op)
             return self.json(code, out)
@@ -616,8 +605,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 
 class Server(http.server.ThreadingHTTPServer):
-    daemon_threads = True
-
     def handle_error(self, request, client_address):
         if isinstance(sys.exc_info()[1], (BrokenPipeError, ConnectionResetError)):
             return  # the phone went away mid-answer (offline, app closed): nothing went wrong here
@@ -659,8 +646,7 @@ def main(argv):
     if cmd == "check":
         return check()
     if cmd == "low":
-        with LOCK:
-            built = build_reminder(load())
+        built = build_reminder(load())
         print("nothing with the bell on is low" if built is None else built[1] + "\n" + built[2])
         return 0
     if cmd == "remind":
