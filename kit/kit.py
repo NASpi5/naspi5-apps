@@ -50,7 +50,8 @@ PUBLIC_URL = os.environ.get("KIT_PUBLIC_URL", "").rstrip("/")
 REMIND_AT = os.environ.get("KIT_REMIND_AT", "20:00")
 try:
     TZ = ZoneInfo(os.environ.get("KIT_TZ", "Europe/London"))
-except Exception:  # no tz database: fall back to the Pi's local time
+except Exception as e:  # a mistyped zone, or no tz database
+    print(f"KIT_TZ: {e!r}; using this machine's local time", file=sys.stderr, flush=True)
     TZ = None
 EVENING = (19, 23)  # scheduled runs only send inside this window (late boot catch-up)
 
