@@ -109,7 +109,7 @@ class Holidays(Case):
                ("2027-11-11", "Veterans Day", "Veterans Day"),
                ("2027-11-25", "Thanksgiving Day", "Thanksgiving Day"),
                ("2027-12-24", "Christmas Day", "Christmas Day")]
-    GB_2027 = [("2027-03-26", "Good Friday", "Good Friday")]
+    GB_2027 = [("2027-03-26", "Holy Friday", "Good Friday")]  # made up: only the English names change
     DE_2027 = [("2027-01-01", "New Year's Day", "Neujahr"),
                ("2027-03-26", "Good Friday", "Karfreitag"),
                ("2027-03-29", "Easter Monday", "Ostermontag"),
@@ -173,6 +173,11 @@ class Holidays(Case):
             self.closed("NYSE", 2027, US=renamed, GB=self.GB_2027, DE=self.DE_2027, IT=self.IT_2027)
         self.assertEqual(len(logs.output), 1)
         self.assertIn("Labor Day", logs.output[0])
+
+    def test_a_good_friday_missing_from_the_feed_is_reported(self):
+        with self.assertLogs("uvicorn.error", "WARNING") as logs:
+            self.closed("NYSE", 2027, US=self.US_2027, GB=[("2027-12-27", "Christmas Day", "Christmas Day")])
+        self.assertIn("Good Friday", logs.output[0])
 
 
 class News(Case):

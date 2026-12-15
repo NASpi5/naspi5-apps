@@ -263,7 +263,6 @@ def japan_also_off(days):
     return sorted(d.isoformat() for d in also - days)
 
 def refresh_holidays(year):
-    gf = None  # Good Friday from GB feed, reused for NYSE/Borsa
     feeds = {}
     now = time.time()
     for ex,(cc,_) in NAGER.items():
@@ -273,8 +272,9 @@ def refresh_holidays(year):
             try: feeds[cc] = fetch(url, ttl=86400)
             except Exception as e:
                 warn("holidays " + cc, e); _cache["failed:" + url] = now
-    for h in feeds.get("GB", []):
-        if h.get("name") == "Good Friday": gf = h["date"]
+    # New York and Milan close on Good Friday too, but it is no public holiday there: taken from the British feed
+    gf = next((h["date"] for h in feeds.get("GB", []) if h.get("localName") == "Good Friday"), None)
+    if "GB" in feeds and not gf: warn("holidays GB", "not in the feed: Good Friday")
     c = db()
     for ex,(cc,allow) in NAGER.items():
         if cc not in feeds: continue  # no rows at all for it, so holidays_for() asks again
