@@ -64,10 +64,11 @@ def week_key(d):
 
 def run_send(force=False):
     today = datetime.date.today()
-    wd, wk = today.isoweekday(), week_key(today)
+    wd = today.isoweekday()
+    wk = week_key(today - DAY if wd == 1 else today)  # Monday makes up for the weekend just gone
     st = rj(STATE, {})
     if not force:
-        if wd not in (6, 7): return "not weekend"
+        if wd not in (6, 7, 1): return "not weekend"
         if st.get("last_weekend") == wk: return "already sent this weekend"
         if wd == 6 and random.random() < 0.5:
             st["skipped"] = wk; wj(STATE, st)
@@ -98,7 +99,7 @@ def summary():
     st = rj(STATE, {})
     sat = t - (wd - 6) * DAY if wd >= 6 else t + (6 - wd) * DAY
     if wd >= 6 and st.get("last_weekend") == wk: nxt = span(sat + 7 * DAY)
-    elif wd == 7: nxt = "Today ~18:00"
+    elif wd == 7 or (wd == 1 and st.get("last_weekend") != week_key(t - DAY)): nxt = "Today ~18:00"
     elif wd == 6: nxt = "Sun ~18:00" if st.get("skipped") == wk else "Today or Sun"
     else: nxt = span(sat)
     pair = st.get("last_pair")

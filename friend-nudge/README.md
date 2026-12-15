@@ -2,7 +2,8 @@
 
 Every weekend, at a random time between 17:30 and 18:30, a push notification through ntfy suggests two
 friends to text, picked at random from the half of your list nudged least recently, with your note about
-each, and a quote. A tiny web page keeps the list: add, remove, send a test nudge.
+each, and a quote. If the server was off or ntfy was down all weekend, it comes on Monday at the same
+hour. A tiny web page keeps the list: add, remove, send a test nudge.
 
 Python 3.10+, standard library only.
 

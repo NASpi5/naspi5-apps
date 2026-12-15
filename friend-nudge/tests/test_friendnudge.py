@@ -23,10 +23,13 @@ FRIENDS = [{"id": "a1", "name": "Alex Example", "note": "", "last": ""},
            {"id": "b2", "name": "Sam Placeholder", "note": "", "last": ""}]
 
 
-class Sunday(datetime.date):
-    @classmethod
-    def today(cls):
-        return cls(2026, 12, 6)
+def on(day):
+    """The datetime module as the script sees it when today is this day of December 2026 (the 5th is a Saturday)."""
+    class Date(datetime.date):
+        @classmethod
+        def today(cls):
+            return cls(2026, 12, day)
+    return types.SimpleNamespace(date=Date, timedelta=datetime.timedelta)
 
 
 class Case(unittest.TestCase):
@@ -113,7 +116,7 @@ class EditDuringSend(Case):
         self.write("friends.json", json.dumps(FRIENDS))
         self.write("quotes.txt", "A short line.|An Author\n")
         m = self.load()
-        m.datetime = types.SimpleNamespace(date=Sunday, timedelta=datetime.timedelta)
+        m.datetime = on(6)
         late = {"id": "c3", "name": "Robin Sample", "note": "", "last": ""}
 
         def slow_ntfy(title, body):  # the page adds someone while the POST is on its way
@@ -123,6 +126,43 @@ class EditDuringSend(Case):
         got = self.friends()
         self.assertEqual([f["id"] for f in got], ["a1", "b2", "c3"])
         self.assertEqual([f["last"] for f in got], ["2026-12-06", "2026-12-06", ""])
+
+
+class MissedWeekend(Case):
+    """5 and 6 December went by without a nudge: the server was off, or ntfy was down."""
+
+    def setUp(self):
+        super().setUp()
+        self.write("friends.json", json.dumps(FRIENDS))
+        self.write("state.json", json.dumps({"last_weekend": "2026-W48"}))
+        self.m = self.load()
+
+    def test_monday_sends_it_once(self):
+        self.m.datetime = on(7)
+        self.assertEqual(self.m.summary()["next"], "Today ~18:00")
+        self.assertTrue(self.m.run_send().startswith("sent: "))
+        self.assertEqual(self.m.run_send(), "already sent this weekend")
+        self.assertEqual(len(self.sent), 1)
+        self.assertNotIn("Today", self.m.summary()["next"])
+
+    def test_the_weekend_after_it_still_gets_its_own(self):
+        self.m.datetime = on(7)
+        self.m.run_send()
+        self.m.datetime = on(13)
+        self.assertTrue(self.m.run_send().startswith("sent: "))
+        self.assertEqual(len(self.sent), 2)
+
+    def test_monday_stays_quiet_when_the_weekend_had_one(self):
+        self.m.datetime = on(6)
+        self.m.run_send()
+        self.m.datetime = on(7)
+        self.assertEqual(self.m.run_send(), "already sent this weekend")
+        self.assertEqual(len(self.sent), 1)
+
+    def test_tuesday_is_too_late(self):
+        self.m.datetime = on(8)
+        self.assertEqual(self.m.run_send(), "not weekend")
+        self.assertEqual(self.sent, [])
 
 
 class IdleConnection(Case):
