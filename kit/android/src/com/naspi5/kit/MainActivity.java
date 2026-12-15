@@ -197,15 +197,16 @@ public class MainActivity extends Activity {
     /** Only shown before Kit's own offline copy exists: after the first visit the page opens offline by itself. */
     private void showOffline(String why) {
         boolean dark = isNight();
+        // the page's colours (kit/www/index.html: --bg, --on, --primary, --on-primary)
         String bg = dark ? "#121316" : "#edf1f9";
-        String fg = dark ? "#e3e3e6" : "#1b1b21";
-        String btn = dark ? "#c6ccd8" : "#4355b9";
-        String btnFg = dark ? "#1b1d22" : "#ffffff";
+        String fg = dark ? "#ececef" : "#17181c";
+        String btn = dark ? "#ececef" : "#17181c";
+        String btnFg = dark ? "#121316" : "#ffffff";
         String html = "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
                 + "<style>body{margin:0;font:16px system-ui,sans-serif;background:" + bg + ";color:" + fg
                 + ";display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}"
                 + "main{padding:24px;max-width:340px}h1{font-size:20px}p{opacity:.75}"
-                + "button{border:0;border-radius:999px;padding:12px 22px;margin:6px;font:600 15px system-ui;background:"
+                + "button{border:0;border-radius:12px;padding:12px 22px;margin:6px;font:600 15px system-ui;background:"
                 + btn + ";color:" + btnFg + "}button.alt{background:transparent;color:" + btn + "}</style></head>"
                 + "<body><main><h1>Can't reach Kit</h1>"
                 + "<p>Is Tailscale connected, and is the address right?</p>"
