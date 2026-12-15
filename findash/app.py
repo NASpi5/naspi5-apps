@@ -233,21 +233,34 @@ EXCHANGES = {
 HOLIDAYS_MANUAL = {
  "NYSE": {"2026-01-01":"New Year","2026-01-19":"MLK Day","2026-02-16":"Presidents Day","2026-04-03":"Good Friday","2026-05-25":"Memorial Day","2026-06-19":"Juneteenth","2026-07-03":"Independence Day (obs)","2026-09-07":"Labor Day","2026-11-26":"Thanksgiving","2026-12-25":"Christmas"},
  "LSE": {"2026-01-01":"New Year","2026-04-03":"Good Friday","2026-04-06":"Easter Monday","2026-05-04":"Early May Bank Holiday","2026-05-25":"Spring Bank Holiday","2026-08-31":"Summer Bank Holiday","2026-12-25":"Christmas","2026-12-28":"Boxing Day (obs)"},
- "XETRA": {"2026-01-01":"New Year","2026-04-03":"Good Friday","2026-04-06":"Easter Monday","2026-05-01":"Labour Day","2026-05-25":"Whit Monday","2026-12-24":"Christmas Eve","2026-12-25":"Christmas","2026-12-31":"New Year's Eve"},
+ "XETRA": {"2026-01-01":"New Year","2026-04-03":"Good Friday","2026-04-06":"Easter Monday","2026-05-01":"Labour Day","2026-12-24":"Christmas Eve","2026-12-25":"Christmas","2026-12-31":"New Year's Eve"},
  "BORSA ITALIANA": {"2026-01-01":"Capodanno","2026-04-03":"Venerdì Santo","2026-04-06":"Lunedì dell'Angelo","2026-05-01":"Festa del Lavoro","2026-12-24":"Vigilia","2026-12-25":"Natale","2026-12-31":"San Silvestro"},
  "TOKYO": {"2026-01-01":"New Year","2026-01-02":"New Year","2026-01-12":"Coming of Age Day","2026-02-11":"Foundation Day","2026-02-23":"Emperor's Birthday","2026-03-20":"Vernal Equinox","2026-04-29":"Showa Day","2026-05-04":"Greenery Day","2026-05-05":"Children's Day","2026-05-06":"Holiday (obs)","2026-07-20":"Marine Day","2026-08-11":"Mountain Day","2026-09-21":"Respect for Aged","2026-09-22":"Holiday","2026-10-12":"Sports Day","2026-11-03":"Culture Day","2026-11-23":"Labour Thanksgiving","2026-12-31":"Year End"},
  "HKEX": {"2026-01-01":"New Year","2026-02-17":"Lunar New Year","2026-02-18":"Lunar New Year","2026-02-19":"Lunar New Year","2026-04-03":"Good Friday","2026-04-06":"Easter Monday","2026-04-07":"Ching Ming (obs)","2026-05-01":"Labour Day","2026-05-25":"Buddha's Birthday","2026-07-01":"HKSAR Day","2026-10-01":"National Day","2026-12-25":"Christmas"},
 }
 
-# auto-fetch: Nager.Date free public-holiday API, filtered per exchange
+# auto-fetch: Nager.Date free public-holiday API, filtered per exchange by local name: the feed's English
+# names change (the US "Labor Day" became "Labour Day", and the NYSE lost it)
 NAGER = {
  "NYSE":  ("US", ["New Year's Day","Martin Luther King, Jr. Day","Washington's Birthday","Memorial Day","Juneteenth National Independence Day","Independence Day","Labor Day","Thanksgiving Day","Christmas Day"]),
  "LSE":   ("GB", None),
- "XETRA": ("DE", ["New Year's Day","Good Friday","Easter Monday","Labour Day","Whit Monday","Christmas Day","Boxing Day"]),
- "BORSA ITALIANA": ("IT", ["New Year's Day","Easter Monday","International Workers' Day","Assumption Day","Christmas Day","St. Stephen's Day"]),
+ "XETRA": ("DE", ["Neujahr","Karfreitag","Ostermontag","Tag der Arbeit","Erster Weihnachtstag","Zweiter Weihnachtstag"]),
+ "BORSA ITALIANA": ("IT", ["Capodanno","Lunedì dell'Angelo","Festa del Lavoro","Ferragosto o Assunzione","Natale","Santo Stefano"]),
  "TOKYO": ("JP", None),
  "HKEX":  ("HK", None),
 }
+
+def japan_also_off(days):
+    """Days off by law that the feed leaves out: the next free day after a holiday on a Sunday, and a day between two."""
+    one = dt.timedelta(days=1)
+    days = {dt.date.fromisoformat(d) for d in days}
+    also = {d + one for d in days if d + 2 * one in days}
+    for d in days:
+        if d.weekday() == 6:
+            d += one
+            while d in days: d += one
+            also.add(d)
+    return sorted(d.isoformat() for d in also - days)
 
 def refresh_holidays(year):
     gf = None  # Good Friday from GB feed, reused for NYSE/Borsa
@@ -265,19 +278,23 @@ def refresh_holidays(year):
     c = db()
     for ex,(cc,allow) in NAGER.items():
         if cc not in feeds: continue  # no rows at all for it, so holidays_for() asks again
+        gone = set(allow or ()) - {h.get("localName") for h in feeds[cc]}
+        if gone: warn("holidays " + ex, "not in the feed: " + ", ".join(sorted(gone)))
         for h in feeds[cc]:
             nm = h.get("name",""); d = h.get("date","")
+            if not d.startswith(str(year)): continue  # a Saturday 1 January comes as 31 December; the NYSE trades then
             if cc == "GB":
                 cs = h.get("counties")
                 if cs and not any("ENG" in x for x in cs): continue
-            if allow and nm not in allow: continue
+            if allow and h.get("localName") not in allow: continue
             c.execute("INSERT OR IGNORE INTO holidays VALUES (?,?,?,?)", (ex, d, nm, "nager"))
         if gf and ex in ("NYSE","BORSA ITALIANA","XETRA"):
             c.execute("INSERT OR IGNORE INTO holidays VALUES (?,?,?,?)", (ex, gf, "Good Friday", "nager"))
         if ex == "TOKYO":
-            for d,n in ((f"{year}-12-31","Year End"),(f"{year}-01-02","New Year"),(f"{year}-01-03","New Year")):
+            for d,n in [(f"{year}-12-31","Year End"),(f"{year}-01-02","New Year"),(f"{year}-01-03","New Year")] + [
+                    (d, "Holiday (obs)") for d in japan_also_off(h["date"] for h in feeds[cc])]:
                 c.execute("INSERT OR IGNORE INTO holidays VALUES (?,?,?,?)", (ex, d, n, "rule"))
-        if ex in ("XETRA","BORSA ITALIANA"):
+        if ex == "XETRA":  # Borsa Italiana trades half a day on both from 2027
             for d,n in ((f"{year}-12-24","Christmas Eve"),(f"{year}-12-31","New Year's Eve")):
                 c.execute("INSERT OR IGNORE INTO holidays VALUES (?,?,?,?)", (ex, d, n, "rule"))
     # manual overrides win

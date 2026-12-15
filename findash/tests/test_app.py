@@ -96,6 +96,84 @@ class Holidays(Case):
         self.app.refresh_holidays(2031)
         self.assertEqual(len(calls), n)
 
+    # As the feed has them: date, English name, local name
+    US_2027 = [("2027-01-01", "New Year's Day", "New Year's Day"),
+               ("2027-01-18", "Martin Luther King, Jr. Day", "Martin Luther King, Jr. Day"),
+               ("2027-02-15", "Presidents Day", "Washington's Birthday"),
+               ("2027-03-26", "Good Friday", "Good Friday"),
+               ("2027-05-31", "Memorial Day", "Memorial Day"),
+               ("2027-06-18", "Juneteenth National Independence Day", "Juneteenth National Independence Day"),
+               ("2027-07-05", "Independence Day", "Independence Day"),
+               ("2027-09-06", "Labour Day", "Labor Day"),
+               ("2027-10-11", "Columbus Day", "Columbus Day"),
+               ("2027-11-11", "Veterans Day", "Veterans Day"),
+               ("2027-11-25", "Thanksgiving Day", "Thanksgiving Day"),
+               ("2027-12-24", "Christmas Day", "Christmas Day")]
+    GB_2027 = [("2027-03-26", "Good Friday", "Good Friday")]
+    DE_2027 = [("2027-01-01", "New Year's Day", "Neujahr"),
+               ("2027-03-26", "Good Friday", "Karfreitag"),
+               ("2027-03-29", "Easter Monday", "Ostermontag"),
+               ("2027-05-01", "Labour Day", "Tag der Arbeit"),
+               ("2027-05-06", "Ascension Day", "Christi Himmelfahrt"),
+               ("2027-05-17", "Whit Monday", "Pfingstmontag"),
+               ("2027-10-03", "German Unity Day", "Tag der Deutschen Einheit"),
+               ("2027-12-25", "Christmas Day", "Erster Weihnachtstag"),
+               ("2027-12-26", "St. Stephen's Day", "Zweiter Weihnachtstag")]
+    IT_2027 = [("2027-01-01", "New Year's Day", "Capodanno"),
+               ("2027-01-06", "Epiphany", "Epifania"),
+               ("2027-03-29", "Easter Monday", "Lunedì dell'Angelo"),
+               ("2027-05-01", "International Workers Day", "Festa del Lavoro"),
+               ("2027-06-02", "Republic Day", "Festa della Repubblica"),
+               ("2027-08-15", "Assumption Day", "Ferragosto o Assunzione"),
+               ("2027-12-25", "Christmas Day", "Natale"),
+               ("2027-12-26", "St. Stephen's Day", "Santo Stefano")]
+
+    def closed(self, exchange, year, **feeds):
+        """The days the exchange is closed in that year, when the feeds of these countries say this."""
+        self.app.NAGER = {ex: cc for ex, cc in self.app.NAGER.items() if cc[0] in feeds}
+        self.app.fetch = lambda url, ttl=300: [{"date": d, "name": n, "localName": l, "counties": None}
+                                               for d, n, l in feeds[url.rsplit("/", 1)[1]]]
+        self.app.refresh_holidays(year)
+        c = self.app.db()
+        got = c.execute("SELECT date FROM holidays WHERE exchange=? ORDER BY date", (exchange,)).fetchall()
+        c.close()
+        return [d for d, in got if not d.startswith("2026")]
+
+    def test_nyse_has_the_ten_days_of_its_own_calendar(self):
+        self.assertEqual(self.closed("NYSE", 2027, US=self.US_2027, GB=self.GB_2027),
+                         ["2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18",
+                          "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"])
+
+    def test_nyse_trades_on_31_december_when_new_year_is_a_saturday(self):
+        feed = [("2027-12-31", "New Year's Day", "New Year's Day")] + [   # how the feed gives 2028's
+            (d.replace("2027", "2028"), n, l) for d, n, l in self.US_2027[1:]]
+        self.assertNotIn("2027-12-31", self.closed("NYSE", 2028, US=feed))
+
+    def test_xetra_trades_on_whit_monday_and_not_at_christmas(self):
+        self.assertEqual(self.closed("XETRA", 2027, DE=self.DE_2027, GB=self.GB_2027),
+                         ["2027-01-01", "2027-03-26", "2027-03-29", "2027-05-01", "2027-12-24", "2027-12-25",
+                          "2027-12-26", "2027-12-31"])
+
+    def test_borsa_rests_on_1_may_and_trades_on_24_and_31_december(self):
+        self.assertEqual(self.closed("BORSA ITALIANA", 2027, IT=self.IT_2027, GB=self.GB_2027),
+                         ["2027-01-01", "2027-03-26", "2027-03-29", "2027-05-01", "2027-08-15", "2027-12-25",
+                          "2027-12-26"])
+
+    def test_tokyo_gets_the_days_off_that_follow_by_law(self):
+        for year, listed, also in ((2027, ["03-21"], "03-22"),                    # a Sunday: the Monday is off
+                                   (2032, ["09-20", "09-22"], "09-21"),           # the day between two holidays
+                                   (2037, ["05-03", "05-04", "05-05"], "05-06")):  # a Sunday, then two more holidays
+            got = self.closed("TOKYO", year, JP=[(f"{year}-{d}", "Holiday", "祝日") for d in listed])
+            self.assertEqual([d for d in got if d.startswith(str(year))],
+                             [f"{year}-{d}" for d in sorted(listed + [also, "01-02", "01-03", "12-31"])])
+
+    def test_a_holiday_the_feed_renamed_is_reported(self):
+        renamed = [(d, n, "Day of Labor" if l == "Labor Day" else l) for d, n, l in self.US_2027]
+        with self.assertLogs("uvicorn.error", "WARNING") as logs:
+            self.closed("NYSE", 2027, US=renamed, GB=self.GB_2027, DE=self.DE_2027, IT=self.IT_2027)
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn("Labor Day", logs.output[0])
+
 
 class News(Case):
     def test_the_ten_newest_are_kept_whatever_feed_they_came_from(self):
